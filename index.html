@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>love-love-web — Websites for Cafés · Velvet &amp; Roast Demo</title>
+    <meta name="description" content="love-love-web designs websites for coffee shops and cafés: interactive menu, drink customizer and pickup pre-ordering. Try the live demo." />
+    <meta name="theme-color" content="#211711" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="love-love-web" />
+    <meta property="og:title" content="love-love-web — Websites for Cafés" />
+    <meta property="og:description" content="Beautiful café websites with an interactive menu and pickup pre-ordering. Tap to try the live demo on your phone." />
+    <meta property="og:image" content="https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='32'%20fill='%23211711'/%3E%3Cg%20transform='translate(9%2015)%20scale(1.35)'%3E%3Cpath%20d='M12%2021s-7-4.35-9.5-8.5C.9%209.6%202.4%205.5%206.2%205.1c2.1-.2%203.9%201%204.8%202.7.9-1.7%202.7-2.9%204.8-2.7%203.8.4%205.3%204.5%203.7%207.4C19%2016.65%2012%2021%2012%2021z'%20fill='%23f4eee3'/%3E%3Cpath%20transform='translate(9%200)'%20d='M12%2021s-7-4.35-9.5-8.5C.9%209.6%202.4%205.5%206.2%205.1c2.1-.2%203.9%201%204.8%202.7.9-1.7%202.7-2.9%204.8-2.7%203.8.4%205.3%204.5%203.7%207.4C19%2016.65%2012%2021%2012%2021z'%20fill='none'%20stroke='%23c9a46e'%20stroke-width='1.9'%20stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        paper: '#FFFFFF',
+                        canvas: '#FAF9F6',
+                        ink: '#1E1916',
+                        muted: '#6E655F',
+                        line: '#EAE4DC',
+                        accent: '#2C1E16',
+                        accentSoft: '#F2EFEA',
+                        matcha: '#5D7356',
+                        matchaSoft: '#E9EFE7',
+                    },
+                    fontFamily: {
+                        sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FFFFFF;
+            color: #1E1916;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF9F6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D8D0C5;
+            border-radius: 9999px;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .modal-backdrop {
+            transition: opacity 0.25s ease;
+        }
+        .modal-panel {
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+        }
+        .drawer-panel {
+            transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        /* Smooth reveal animations that always keep elements readable */
+        .reveal-item {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-item.will-reveal {
+            opacity: 0;
+            transform: translateY(16px);
+        }
+        .reveal-item.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .float-subtle {
+            animation: floatSlow 5.5s ease-in-out infinite;
+        }
+        .interactive-tilt {
+            transform-style: preserve-3d;
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+            will-change: transform;
+        }
+        /* Smooth scroll-focus zoom & transition for drink cards as you scroll through them */
+        .drink-scroll-card {
+            transform: scale(0.97) translateY(6px);
+            transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.42s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, opacity 0.4s ease;
+            will-change: transform;
+        }
+        .drink-scroll-card.is-centered-focus {
+            transform: scale(1.03) translateY(-4px);
+            box-shadow: 0 18px 34px -14px rgba(44, 30, 22, 0.16);
+            border-color: rgba(44, 30, 22, 0.28);
+        }
+        .drink-scroll-card .drink-photo {
+            transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .drink-scroll-card.is-centered-focus .drink-photo {
+            transform: scale(1.07);
+        }
+        /* Calm editorial marquee strip */
+        @keyframes editorialMarquee {
+            0% {
+                transform: translateX(0%);
+            }
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+        .editorial-marquee-track {
+            display: flex;
+            width: max-content;
+            animation: editorialMarquee 28s linear infinite;
+        }
+        .editorial-marquee-track:hover {
+            animation-play-state: paused;
+        }
+        @keyframes menuFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.99);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .menu-grid-animate {
+            animation: menuFadeIn 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes floatSlow {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+        /* Cinematic drink showcase */
+        #cinematic-showcase{position:relative;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);min-height:510px;height:min(76svh,760px);min-height:570px;background:#211811;color:#f8f4ed;overflow:hidden;margin:26px 0 34px;isolation:isolate;}
+        #cinematic-showcase .showcase-visual{position:relative;min-height:510px;overflow:hidden;background:#34271e;}
+        #cinematic-showcase .showcase-visual img{width:100%;height:100%;min-height:510px;position:absolute;inset:0;object-fit:cover;transform:scale(1.04);will-change:transform,clip-path;transition:transform 1.1s cubic-bezier(.2,.7,.2,1),opacity .45s ease;}
+        #cinematic-showcase .showcase-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 65%,rgba(33,24,17,.24)),linear-gradient(0deg,rgba(20,14,10,.25),transparent 42%);pointer-events:none;}
+        #cinematic-showcase .showcase-copy{display:flex;flex-direction:column;justify-content:center;padding:clamp(30px,5vw,76px);position:relative;z-index:1;}#cinematic-showcase .showcase-copy:before{content:'';position:absolute;inset:12% auto 12% 0;width:1px;background:linear-gradient(transparent,rgba(200,168,125,.55),transparent)}#cinematic-showcase .showcase-scroll-cue{display:flex;align-items:center;gap:12px;margin-top:25px;color:rgba(248,244,237,.48);font-size:9px;letter-spacing:.2em;text-transform:uppercase}#cinematic-showcase .showcase-scroll-cue:before{content:'';width:34px;height:1px;background:#b89562}#cinematic-showcase .showcase-image-index{position:absolute;z-index:2;left:24px;bottom:22px;color:white;font:italic 14px Georgia,serif;text-shadow:0 2px 15px #000}
+        #cinematic-showcase .showcase-kicker{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#c7a77e;margin-bottom:28px;}
+        #cinematic-showcase .showcase-name{font:clamp(36px,4.4vw,66px)/.98 Georgia,serif;letter-spacing:-.045em;max-width:470px;}
+        #cinematic-showcase .showcase-notes{color:rgba(248,244,237,.68);font-size:14px;line-height:1.8;max-width:360px;margin-top:22px;}
+        #cinematic-showcase .showcase-price{font:28px Georgia,serif;color:#d8bd98;margin-top:26px;}
+        #cinematic-showcase .showcase-actions{display:flex;align-items:center;gap:12px;margin-top:32px;flex-wrap:wrap;}
+        #cinematic-showcase .showcase-add{background:#e9dfd0;color:#241a13;padding:14px 23px;border-radius:99px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;}
+        #cinematic-showcase .showcase-customize{border:1px solid rgba(248,244,237,.35);padding:13px 21px;border-radius:99px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;}
+        #cinematic-showcase .showcase-nav{display:flex;align-items:center;gap:15px;margin-top:48px;}
+        #cinematic-showcase .showcase-arrow{width:42px;height:42px;border:1px solid rgba(248,244,237,.35);border-radius:50%;display:grid;place-items:center;font-size:18px;transition:background .2s,color .2s;}
+        #cinematic-showcase .showcase-arrow:hover{background:#f8f4ed;color:#211811;}
+        #cinematic-showcase .showcase-counter{font:13px Georgia,serif;color:rgba(248,244,237,.65);letter-spacing:.1em;min-width:58px;}
+        #cinematic-thumbnails{display:flex;gap:10px;overflow-x:auto;padding:0 0 12px;scrollbar-width:none;}
+        #cinematic-thumbnails::-webkit-scrollbar{display:none;}
+        #cinematic-thumbnails button{flex:0 0 76px;height:76px;overflow:hidden;opacity:.55;border:1px solid transparent;transition:opacity .25s,border-color .25s;}
+        #cinematic-thumbnails button.active{opacity:1;border-color:#9b7955;}
+        #cinematic-thumbnails img{width:100%;height:100%;object-fit:cover;}
+        @media(max-width:760px){#cinematic-showcase{grid-template-columns:1fr;margin:18px 0 26px;min-height:0;height:auto;}#cinematic-showcase .showcase-visual{min-height:0;height:48svh;max-height:430px;}#cinematic-showcase .showcase-visual img{min-height:0;}#cinematic-showcase .showcase-copy{padding:28px 25px 30px;}#cinematic-showcase .showcase-kicker{margin-bottom:17px;}#cinematic-showcase .showcase-name{font-size:clamp(36px,10vw,54px);}#cinematic-showcase .showcase-notes{margin-top:14px;font-size:13px;}#cinematic-showcase .showcase-price{margin-top:17px;font-size:25px;}#cinematic-showcase .showcase-actions{margin-top:22px;}#cinematic-showcase .showcase-nav{margin-top:26px;}#cinematic-thumbnails button{flex-basis:64px;height:64px;}}
+        @media(prefers-reduced-motion:reduce){#cinematic-showcase *{transition:none!important;}}
+        /* Mobile-first editorial menu carousel: native touch scrolling + snap, no scroll hijacking */
+        @media (max-width: 640px) {
+            #menu-section-container { padding-left: 0 !important; padding-right: 0 !important; }
+            #menu-section-container > .menu-heading-row { padding-left: 1.25rem; padding-right: 1.25rem; }
+            #category-tabs { padding-left: 1.25rem; padding-right: 1.25rem; margin-right: 0; gap: .55rem; scroll-snap-type: x proximity; }
+            #category-tabs button { min-height: 42px; padding: .7rem 1.05rem; font-size: 11px; letter-spacing: .02em; }
+            #menu-grid {
+                display: flex !important; gap: 14px !important; overflow-x: auto; overflow-y: visible;
+                padding: 8px 20vw 22px 20px; margin: 0; scroll-padding-left: 20px;
+                scroll-snap-type: x mandatory; scroll-behavior: smooth; overscroll-behavior-x: contain;
+                -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; scrollbar-width: none;
+            }
+            #menu-grid::-webkit-scrollbar { display: none; }
+            #menu-grid .drink-scroll-card {
+                flex: 0 0 82vw; width: 82vw; max-width: 360px; min-width: 0;
+                scroll-snap-align: center; scroll-snap-stop: always; border-radius: 22px !important;
+                transform: none !important; box-shadow: 0 12px 34px rgba(44,30,22,.09) !important;
+            }
+            #menu-grid .drink-scroll-card .relative.aspect-\[4\/3\] { aspect-ratio: 1.12 / 1; }
+            #menu-grid .drink-scroll-card .p-5 { padding: 1.1rem; }
+            #menu-grid .drink-scroll-card h4 { font-size: 1.18rem; }
+            #menu-grid .drink-scroll-card button { min-height: 43px; }
+            #menu-carousel-hint { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 20px; margin-top: 2px; }
+            #menu-carousel-hint .carousel-track { height: 2px; flex: 1; background: #e6ded3; border-radius: 99px; overflow: hidden; }
+            #menu-carousel-progress { height: 100%; width: 0%; background: #8d704e; border-radius: inherit; transition: width .12s linear; }
+            #menu-carousel-hint .carousel-label { font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: rgba(44,30,22,.55); white-space: nowrap; }
+            #menu-carousel-hint .carousel-count { font-family: Georgia,serif; font-size: 12px; color: #2c1e16; min-width: 34px; text-align: right; }
+        }
+        @media (min-width: 641px) { #menu-carousel-hint { display: none; } }
+        @media (prefers-reduced-motion: reduce) {
+            .reveal-item,
+            .float-subtle,
+            .interactive-tilt,
+            .drink-scroll-card,
+            .drink-scroll-card .drink-photo,
+            .editorial-marquee-track,
+            .menu-grid-animate,
+            .modal-backdrop,
+            .modal-panel,
+            .drawer-panel {
+                animation: none !important;
+                transition: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+            }
+        }
+        :focus-visible { outline: 3px solid #5D7356; outline-offset: 3px; }
+        html { scroll-padding-top: 5.5rem; }
+        @media (max-width: 640px) {
+            .modal-panel { max-height: 92dvh; }
+            #cart-panel { max-width: 100%; }
+        }
+    </style>
+
+    <!-- LEVEL B: premium editorial art direction + GSAP motion system -->
+    <style id="premium-art-direction">
+      :root{--espresso:#211711;--espresso-2:#38271e;--cream:#f5f1e9;--brass:#b89562;--sage:#78836c;--hairline:rgba(48,35,26,.13)}
+      body{background:#fbfaf7;letter-spacing:-.012em}
+      header{background:rgba(251,250,247,.88)!important;border-color:var(--hairline)!important;backdrop-filter:blur(18px) saturate(145%)!important}
+      header>div{height:76px!important}
+      header button:first-child span:first-child{background:var(--espresso)!important;box-shadow:0 5px 16px rgba(33,23,17,.18)}
+      #portfolio-view>section:first-child{position:relative;isolation:isolate;overflow:hidden;background:var(--espresso);border:0;color:#f8f4ec}
+      #portfolio-view>section:first-child:before{content:"";position:absolute;z-index:-2;inset:0 0 0 auto;width:58%;background:linear-gradient(90deg,var(--espresso) 0%,rgba(33,23,17,.7) 24%,rgba(33,23,17,.08) 100%),url('https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=1800&q=88') center 48%/cover no-repeat;opacity:.78;transform:scale(1.04)}
+      #portfolio-view>section:first-child:after{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 76% 50%,transparent 0%,rgba(20,14,10,.12) 45%,rgba(20,14,10,.38) 100%);pointer-events:none}
+      #portfolio-view>section:first-child>div{min-height:610px;display:flex;align-items:center;padding-top:100px;padding-bottom:100px}
+      #portfolio-view>section:first-child .max-w-3xl{max-width:760px!important}
+      #portfolio-view>section:first-child p:first-child{color:#d4bd9b!important;letter-spacing:.22em!important;font-size:10px!important}
+      #portfolio-view>section:first-child h1{color:#fbf7ef!important;font-size:clamp(3.15rem,6.3vw,6.25rem)!important;line-height:.99!important;letter-spacing:-.055em!important;max-width:760px;text-wrap:balance}
+      #portfolio-view>section:first-child .text-muted{color:rgba(250,246,238,.72)!important;max-width:570px}
+      #portfolio-view>section:first-child button{background:#f4eee3!important;color:#241912!important;box-shadow:0 12px 35px rgba(0,0,0,.2);padding:16px 27px!important}
+      #portfolio-view>section:first-child a{color:#fbf7ef!important;border-color:rgba(255,255,255,.35)!important;background:rgba(255,255,255,.06)}
+      #work,#packages,#inquiry{border-color:var(--hairline)!important}
+      #work,#packages{background:#f5f2ec!important}
+      #work h2,#packages h2,#inquiry h2{letter-spacing:-.045em!important;font-size:clamp(2.2rem,4vw,3.3rem)!important}
+      #work .rounded-3xl,#packages .rounded-3xl{border-radius:8px!important;box-shadow:0 18px 55px rgba(40,28,19,.07)!important}
+      #work .grid.grid-cols-1.lg\:grid-cols-12{border-color:var(--hairline)!important}
+      #work img{filter:saturate(.82) contrast(1.02)}
+      #packages .bg-ink{background:var(--espresso)!important}
+      #packages .bg-paper{background:#fcfbf8!important}
+      #packages .rounded-3xl{transition:transform .45s cubic-bezier(.2,.75,.25,1),box-shadow .45s ease!important}
+      #packages .rounded-3xl:hover{transform:translateY(-8px)!important;box-shadow:0 28px 70px rgba(40,28,19,.13)!important}
+      #inquiry{background:#eee9df!important}
+      #inquiry form,#inquiry .bg-paper{box-shadow:0 20px 60px rgba(40,28,19,.06)}
+      .editorial-kicker{display:inline-flex;align-items:center;gap:12px;color:var(--brass);letter-spacing:.2em;text-transform:uppercase;font-size:10px;font-weight:600}
+      .editorial-kicker:before{content:"";width:28px;height:1px;background:currentColor}
+      .premium-image-wrap{overflow:hidden;position:relative}
+      .premium-image-wrap img{transform:scale(1.03);will-change:transform}
+      .gsap-line{display:block;overflow:hidden}
+      .gsap-line>span{display:block;will-change:transform}
+      .premium-rule{height:1px;background:linear-gradient(90deg,transparent,rgba(184,149,98,.65),transparent)}
+      #demo-view{background:#f7f4ee!important}
+      #demo-view section h1,#demo-view section h2{letter-spacing:-.045em}
+      #demo-view .drink-scroll-card{border-radius:8px!important;box-shadow:0 10px 28px rgba(44,30,22,.045)}
+      #demo-view .drink-scroll-card:hover{box-shadow:0 20px 45px rgba(44,30,22,.12)}
+      @media(max-width:767px){
+        #portfolio-view>section:first-child:before{width:100%;opacity:.36;background-position:62% center}
+        #portfolio-view>section:first-child:after{background:linear-gradient(90deg,rgba(33,23,17,.94),rgba(33,23,17,.62))}
+        #portfolio-view>section:first-child>div{min-height:590px;padding-top:76px;padding-bottom:76px}
+        #portfolio-view>section:first-child h1{font-size:clamp(2.85rem,13vw,4.5rem)!important}
+        header>div{height:66px!important}
+      }
+
+      /* Cinematic storytelling: restrained editorial marquee + image reveal */
+      #cinematic-film{height:170vh;position:relative}#cinematic-film .cinematic-film-sticky{position:sticky;top:0}#cinematic-film-video{filter:saturate(.78) contrast(1.06);transform:scale(1.035)}#cinematic-film .cinematic-kicker{opacity:0;transform:translateY(18px)}#cinematic-film-title,#cinematic-film-copy{will-change:transform,opacity}#cinematic-film-progress{transition:width .08s linear}@media(max-width:767px){#cinematic-film{height:150vh}#cinematic-film .cinematic-film-sticky{min-height:560px}#cinematic-film-video{object-position:58% center}}@media(prefers-reduced-motion:reduce){#cinematic-film{height:auto}#cinematic-film .cinematic-film-sticky{position:relative;height:75svh}#cinematic-film-video{transform:none}}
+      .signature-marquee{overflow:hidden;background:#211711;color:#f5f1e9;border-top:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12)}
+      .signature-marquee-track{display:flex;width:max-content;align-items:center;gap:2.2rem;padding:18px 0;will-change:transform}
+      .signature-marquee-item{display:inline-flex;align-items:center;gap:2.2rem;white-space:nowrap;font-family:'Playfair Display',Georgia,serif;font-size:clamp(1.05rem,2vw,1.45rem);letter-spacing:.015em;color:#f5f1e9}
+      .signature-marquee-item i{font-family:Inter,sans-serif;font-style:normal;color:#b89562;font-size:.72rem}
+      #demo-hero-frame{clip-path:inset(0 round 24px);isolation:isolate}
+      #demo-hero-img{will-change:transform;transform:scale(1.08)}
+      #demo-about{position:relative}
+      #demo-about:before{content:'THE CRAFT';position:absolute;right:5vw;top:12px;font-size:clamp(3rem,9vw,8rem);font-weight:700;letter-spacing:-.08em;color:rgba(44,30,22,.035);pointer-events:none}
+      #menu-section-container{scroll-margin-top:92px}
+      #category-tabs{scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+      #category-tabs>button{scroll-snap-align:start;flex:0 0 auto}
+      @media(max-width:767px){.signature-marquee-track{gap:1.5rem;padding:15px 0}.signature-marquee-item{gap:1.5rem}#demo-hero-frame{border-radius:18px!important}#demo-about:before{top:0;right:4vw}}
+      @media(prefers-reduced-motion:reduce){.signature-marquee-track{transform:none!important;animation:none!important}#demo-hero-img{transform:none!important}}
+
+      @media(prefers-reduced-motion:reduce){.gsap-line>span{transform:none!important}*{scroll-behavior:auto!important}}
+      /* MOBILE HARDENING: keep the layout polished even when the Tailwind CDN is blocked */
+      *,*::before,*::after{box-sizing:border-box}
+      html{width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+      body{margin:0;width:100%;max-width:100%;overflow-x:hidden;background:#fbfaf7;color:#211711;font-family:Inter,system-ui,-apple-system,sans-serif}
+      img,video,svg{max-width:100%}
+      button,a{-webkit-tap-highlight-color:transparent}
+      header{position:sticky;top:0;z-index:100;width:100%;min-height:66px;border-bottom:1px solid rgba(48,35,26,.13);background:rgba(251,250,247,.96)!important}
+      header>div{width:100%;max-width:1200px;height:72px!important;min-height:66px;padding:0 22px; margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px}
+      header button{font:inherit;cursor:pointer}
+      header>div>button:first-child{display:flex;align-items:center;gap:10px;flex:0 0 auto;border:0;background:transparent;padding:0;color:#211711;text-align:left}
+      header>div>button:first-child span:first-child{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#211711;color:#f8f4ed;font:600 15px Georgia,serif}
+      header>div>button:first-child div{line-height:1.2}
+      header>div>button:first-child div span:first-child{display:block;font-size:13px;font-weight:650;letter-spacing:-.02em}
+      header>div>button:first-child div span:last-child{display:block;font-size:10px;color:#786e65;margin-top:3px}
+      #portfolio-nav{display:flex;align-items:center;gap:24px;margin-left:auto;margin-right:16px}
+      #portfolio-nav a,#mobile-portfolio-nav a{color:#5f554d;text-decoration:none;font-size:12px;white-space:nowrap}
+      header>div>div:last-child{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+      header>div>div:last-child>div{display:flex;align-items:center;gap:3px;padding:3px;border:1px solid #e6dfd5;border-radius:30px;background:#f4f0e9}
+      header>div>div:last-child>div button{border:0;border-radius:24px;padding:8px 11px;font-size:10px;white-space:nowrap;background:transparent;color:#6e655f}
+      header>div>div:last-child>div button.bg-ink{background:#211711;color:#fff}
+      header>div>div:last-child>button{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #e6dfd5;border-radius:24px;background:#f4f0e9;color:#211711;padding:9px 12px;font-size:11px}
+      #mobile-portfolio-nav{display:none}
+      #portfolio-view>section:first-child{min-height:610px}
+      #portfolio-view>section:first-child>div{width:100%;max-width:1200px;margin:0 auto;padding-left:clamp(22px,6vw,80px);padding-right:clamp(22px,6vw,80px)}
+      #portfolio-view>section:first-child .max-w-3xl{width:100%;max-width:760px}
+      #portfolio-view>section:first-child h1{margin:0;font-family:Inter,system-ui,sans-serif;font-weight:650}
+      #portfolio-view>section:first-child p{margin-top:0}
+      #portfolio-view>section:first-child .max-w-3xl>p:nth-of-type(2){font-size:clamp(15px,1.5vw,18px);line-height:1.65}
+      #portfolio-view>section:first-child .pt-2{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+      #portfolio-view>section:first-child .pt-2 button,#portfolio-view>section:first-child .pt-2 a{min-height:52px;display:inline-flex;align-items:center;justify-content:center;gap:18px;padding:14px 22px!important;border-radius:2px;text-decoration:none;font-size:12px;line-height:1.2}
+      #portfolio-view>section:first-child .pt-2 button svg{width:18px;height:18px;flex:0 0 18px}
+      @media(max-width:767px){
+        header>div{height:64px!important;min-height:64px;padding:0 14px;gap:8px}
+        header>div>button:first-child{gap:7px}
+        header>div>button:first-child span:first-child{width:30px;height:30px}
+        header>div>button:first-child div span:first-child{font-size:12px}
+        header>div>button:first-child div span:last-child{font-size:9px}
+        #portfolio-nav{display:none!important}
+        header>div>div:last-child{gap:5px}
+        header>div>div:last-child>div{padding:2px}
+        header>div>div:last-child>div button{padding:7px 8px;font-size:9px}
+        header>div>div:last-child>button{padding:8px 9px}
+        header>div>div:last-child>button svg{width:14px;height:14px}
+        #mobile-portfolio-nav{display:flex!important;position:sticky;top:64px;z-index:90;width:100%;height:42px;align-items:center;justify-content:flex-start;gap:26px;padding:0 18px;overflow-x:auto;white-space:nowrap;background:rgba(251,250,247,.97);border-bottom:1px solid rgba(48,35,26,.12);scrollbar-width:none}
+        #mobile-portfolio-nav::-webkit-scrollbar{display:none}
+        #mobile-portfolio-nav a{font-size:11px;letter-spacing:.02em}
+        #portfolio-view>section:first-child{min-height:calc(100svh - 106px)}
+        #portfolio-view>section:first-child>div{min-height:calc(100svh - 106px);padding:58px 22px 64px;align-items:center}
+        #portfolio-view>section:first-child .max-w-3xl{max-width:100%;}
+        #portfolio-view>section:first-child .max-w-3xl>p:first-child{font-size:9px!important;line-height:1.6;letter-spacing:.16em!important;margin-bottom:24px}
+        #portfolio-view>section:first-child h1{font-size:clamp(2.55rem,11.2vw,4.1rem)!important;line-height:.99!important;letter-spacing:-.06em!important;max-width:11ch}
+        #portfolio-view>section:first-child .max-w-3xl>p:nth-of-type(2){font-size:14px;line-height:1.65;margin-top:22px;max-width:34ch}
+        #portfolio-view>section:first-child .pt-2{display:flex;flex-direction:row;align-items:center;gap:10px;margin-top:22px}
+        #portfolio-view>section:first-child .pt-2 button{min-height:54px;padding:13px 16px!important;gap:12px;font-size:10px;flex:0 0 auto}
+        #portfolio-view>section:first-child .pt-2 button svg{width:16px;height:16px}
+        #portfolio-view>section:first-child .pt-2 a{min-height:48px;padding:12px 14px!important;font-size:10px}
+      }
+      @media(max-width:380px){header>div>div:last-child>div button{padding:6px;font-size:8px}header>div>div:last-child>button{padding:7px}.brand-sub{display:none}}
+      @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+      /* Portfolio sections: FAQ markers and a calmer nav on mid-size screens */
+      #faq summary::-webkit-details-marker{display:none}
+      /* love-love-web brand mark: a filled cream heart overlapped by an outlined brass heart */
+      .llw-heart-fill{fill:#f4eee3}
+      .llw-heart-line{fill:none;stroke:#c9a46e;stroke-width:1.9;stroke-linejoin:round}
+      .llw-mark{width:22px;height:16px;overflow:visible}
+      .llw-art{position:relative;aspect-ratio:1/1;max-width:340px;border-radius:28px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:56px 28px 34px;color:#f5f1e9;
+        background:radial-gradient(circle at 30% 25%,rgba(201,164,110,.28),transparent 55%),radial-gradient(circle at 80% 85%,rgba(244,238,227,.10),transparent 50%),linear-gradient(155deg,#2c1e16 0%,#1a120d 100%);
+        box-shadow:0 30px 70px -25px rgba(33,23,17,.55),inset 0 0 0 1px rgba(255,255,255,.06)}
+      .llw-art:after{content:"";position:absolute;inset:18px;border:1px solid rgba(201,164,110,.22);border-radius:18px;pointer-events:none}
+      .llw-art-bar{position:absolute;top:0;left:0;right:0;height:38px;display:flex;align-items:center;gap:6px;padding:0 18px;background:rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.07)}
+      .llw-art-bar span{width:8px;height:8px;border-radius:50%;background:rgba(244,238,227,.35)}
+      .llw-art-bar span:first-child{background:#c9a46e}
+      .llw-art-bar em{margin-left:10px;font:normal 10px/1 Inter,sans-serif;letter-spacing:.08em;color:rgba(244,238,227,.5)}
+      .llw-art-hearts{width:62%;height:auto;overflow:visible;filter:drop-shadow(0 10px 24px rgba(0,0,0,.35));animation:llwBeat 3.2s ease-in-out infinite;transform-origin:50% 60%}
+      .llw-art-hearts .llw-heart-line{stroke-width:1.4}
+      .llw-art-name{font:italic 600 clamp(1.6rem,3vw,2.1rem)/1 'Playfair Display',Georgia,serif;letter-spacing:-.02em;margin-top:8px}
+      .llw-art-tag{font:500 10px/1 Inter,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#c9a46e}
+      @keyframes llwBeat{0%,100%{transform:scale(1)}12%{transform:scale(1.06)}24%{transform:scale(.98)}36%{transform:scale(1.04)}50%{transform:scale(1)}}
+      @media(prefers-reduced-motion:reduce){.llw-art-hearts{animation:none}}
+      @media(max-width:767px){
+        .llw-art{max-width:280px;margin:0 auto;padding:52px 22px 30px}
+        #about h2,#about p.text-xs{text-align:center}
+        #about .flex.flex-wrap{flex-direction:column;align-items:stretch}
+        #about .flex.flex-wrap a{width:100%}
+        #process ol{gap:28px}
+        #faq summary{min-height:44px;font-size:16px}
+      }
+      #process,#about,#faq{border-color:var(--hairline)!important}
+      #about{background:#f5f2ec!important}
+      @media(max-width:1100px){#portfolio-nav a[href="#faq"],#portfolio-nav a[href="#about"]{display:none}}
+
+      /* Final responsive pass: mobile-only overrides; desktop composition is preserved. */
+      .mobile-menu-toggle,.mobile-menu-panel{display:none}
+      @media (max-width: 767px){
+        html,body{width:100%;max-width:100%;overflow-x:clip}
+        body{font-size:16px}
+        img,video,iframe,svg{max-width:100%}
+        img,video,iframe{height:auto}
+        video{object-fit:cover}
+        p,li,input,select,textarea{font-size:16px}
+        input,select,textarea{min-height:48px;max-width:100%;width:100%;}
+        textarea{min-height:120px}
+        button,a,[role="button"]{touch-action:manipulation}
+        button:not(.mobile-menu-toggle),a,[role="button"]{min-height:44px}
+        header{position:sticky;top:0}
+        header>div{gap:8px;padding-left:12px;padding-right:12px}
+        header>div>div:last-child{min-width:0;gap:6px}
+        header>div>div:last-child>div button{min-height:44px;padding:8px 9px;font-size:11px}
+        header>div>div:last-child>button{min-width:44px;min-height:44px;padding:8px}
+        .mobile-menu-toggle{display:flex!important;flex:0 0 44px;width:44px;height:44px;min-height:44px;align-items:center;justify-content:center;flex-direction:column;gap:5px;border:1px solid #e6dfd5;border-radius:50%;background:#f4f0e9;color:#211711;padding:0}
+        .mobile-menu-toggle span{display:block;width:17px;height:1.5px;background:currentColor;transition:transform .2s,opacity .2s}
+        .mobile-menu-toggle[aria-expanded="true"] span:first-child{transform:translateY(6.5px) rotate(45deg)}
+        .mobile-menu-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
+        .mobile-menu-toggle[aria-expanded="true"] span:last-child{transform:translateY(-6.5px) rotate(-45deg)}
+        .mobile-menu-panel:not([hidden]){display:flex!important;position:sticky;top:64px;z-index:95;flex-direction:column;gap:0;padding:8px 18px 14px;background:rgba(251,250,247,.98);border-bottom:1px solid rgba(48,35,26,.14);box-shadow:0 12px 24px rgba(33,23,17,.08)}
+        .mobile-menu-panel a{display:flex;align-items:center;min-height:48px;padding:8px 4px;color:#5f554d;text-decoration:none;font-size:16px;border-bottom:1px solid rgba(48,35,26,.08)}
+        .mobile-menu-panel a:last-child{border-bottom:0}
+        #mobile-portfolio-nav{display:none!important}
+        #portfolio-view, #demo-view, main, section, footer{min-width:0;max-width:100%}
+        #portfolio-view>section:first-child>div{padding-left:20px;padding-right:20px}
+        #portfolio-view>section:first-child .max-w-3xl>p:nth-of-type(2){font-size:16px;max-width:100%}
+        #portfolio-view>section:first-child .pt-2{flex-wrap:wrap}
+        #portfolio-view>section:first-child .pt-2 button,#portfolio-view>section:first-child .pt-2 a{font-size:14px;min-height:48px}
+        #work .text-xs,#packages .text-xs,#inquiry .text-xs{font-size:14px}
+        #cinematic-showcase{width:100%;max-width:100%;grid-template-columns:minmax(0,1fr)}
+        #cinematic-showcase .showcase-notes{font-size:16px}
+        #cinematic-showcase .showcase-arrow{width:44px;height:44px;min-height:44px}
+        #cinematic-thumbnails button{min-width:64px;min-height:64px}
+        #menu-section-container,#menu-grid,#category-tabs{max-width:100%;min-width:0}
+        #menu-grid .drink-scroll-card{max-width:86vw}
+        .grid,.flex{min-width:0}
+        .rounded-3xl,.rounded-2xl{min-width:0}
+        pre,code,table{max-width:100%;overflow-x:auto}
+        .editorial-marquee-track,.signature-marquee-track{max-width:none}
+        #cinematic-film .cinematic-film-sticky{width:100%;max-width:100%;overflow:hidden}
+        #inquiry form{min-width:0}
+        #inquiry input,#inquiry select,#inquiry textarea{font-size:16px}
+      }
+      @media(max-width:390px){
+        header>div>button:first-child div span:first-child{font-size:11px}
+        header>div>div:last-child>div button{padding:7px 6px;font-size:10px}
+        header>div>div:last-child>button{padding:7px}
+        #portfolio-view>section:first-child h1{font-size:clamp(2.35rem,10.5vw,3.3rem)!important}
+      }
+    </style>
+
+</head>
+<body class="bg-paper text-ink selection:bg-accentSoft selection:text-ink overflow-x-hidden">
+
+    <!-- ==================== TOP NAVIGATION BAR ==================== -->
+    <header class="sticky top-0 z-40 bg-paper/90 backdrop-blur-md border-b border-line">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand -->
+            <button onclick="switchView('portfolio')" class="flex items-center gap-2.5 text-left group" type="button">
+                <span class="w-8 h-8 rounded-full bg-ink text-paper flex items-center justify-center font-serif font-semibold text-sm transition-transform group-hover:scale-105">
+                    <svg class="llw-mark" viewBox="0 0 34 24" aria-hidden="true">
+                        <path class="llw-heart-fill" d="M12 21s-7-4.35-9.5-8.5C.9 9.6 2.4 5.5 6.2 5.1c2.1-.2 3.9 1 4.8 2.7.9-1.7 2.7-2.9 4.8-2.7 3.8.4 5.3 4.5 3.7 7.4C19 16.65 12 21 12 21z"/>
+                        <path class="llw-heart-line" transform="translate(9 0)" d="M12 21s-7-4.35-9.5-8.5C.9 9.6 2.4 5.5 6.2 5.1c2.1-.2 3.9 1 4.8 2.7.9-1.7 2.7-2.9 4.8-2.7 3.8.4 5.3 4.5 3.7 7.4C19 16.65 12 21 12 21z"/>
+                    </svg>
+                </span>
+                <div class="leading-tight">
+                    <span class="font-semibold text-sm tracking-tight text-ink block">love-love-web</span>
+                    <span id="header-sub" class="text-[11px] text-muted hidden sm:block">Websites for cafés</span>
+                </div>
+            </button>
+
+            <!-- Navigation Links (Portfolio Mode) -->
+            <nav id="portfolio-nav" class="hidden md:flex items-center gap-7 text-sm text-muted">
+                <a href="#work" class="hover:text-ink transition-colors">Work</a>
+                <a href="#packages" class="hover:text-ink transition-colors">Pricing</a>
+                <a href="#about" class="hover:text-ink transition-colors">About</a>
+                <a href="#faq" class="hover:text-ink transition-colors">FAQ</a>
+                <a href="#inquiry" class="hover:text-ink transition-colors">Contact</a>
+            </nav>
+
+            <!-- Mode Switcher & Live Cart Trigger -->
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <button id="mobile-menu-toggle" class="mobile-menu-toggle" type="button" aria-label="Open navigation menu" aria-controls="mobile-menu-panel" aria-expanded="false">
+                    <span></span><span></span><span></span>
+                </button>
+                <div class="inline-flex items-center p-1 rounded-full bg-canvas border border-line text-xs font-medium">
+                    <button
+                        id="btn-mode-portfolio"
+                        onclick="switchView('portfolio')"
+                        class="px-3 py-1.5 rounded-full bg-ink text-paper transition-all"
+                     type="button">
+                        Overview
+                    </button>
+                    <button
+                        id="btn-mode-demo"
+                        onclick="switchView('demo')"
+                        class="px-3 py-1.5 rounded-full text-muted hover:text-ink transition-all"
+                     type="button">
+                        Order Menu
+                    </button>
+                </div>
+
+                <button
+                    onclick="openCart()"
+                    class="relative inline-flex items-center gap-1.5 bg-canvas hover:bg-accentSoft text-ink px-3.5 py-2 rounded-full text-xs font-semibold border border-line transition-colors"
+                    title="Open sample order bag"
+                 type="button">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+                        <path d="M3 6h18"></path>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Bag</span>
+                    <span id="cart-badge" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[11px] font-bold rounded-full bg-ink text-paper transition-transform">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <nav aria-label="Mobile portfolio navigation" id="mobile-menu-panel" class="mobile-menu-panel" hidden>
+        <a href="#work">Work</a>
+        <a href="#packages">Pricing</a>
+        <a href="#process">How it works</a>
+        <a href="#about">About</a>
+        <a href="#faq">FAQ</a>
+        <a href="#inquiry">Contact</a>
+    </nav>
+
+    <!-- ==================== PORTFOLIO VIEW ==================== -->
+    <div id="portfolio-view">
+        <!-- Hero -->
+        <section class="border-b border-line">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
+                <div class="max-w-3xl space-y-6 reveal-item">
+                    <p class="text-xs font-medium uppercase tracking-[0.18em] text-muted">
+                        Web design for coffee shops &amp; cafés
+                    </p>
+                    <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-ink leading-[1.08]">
+                        Websites that turn your café menu into orders.
+                    </h1>
+                    <p class="text-base sm:text-lg text-muted max-w-2xl leading-relaxed font-normal">
+                        I design and build beautiful, fast café websites with an interactive menu, a drink customizer and pickup pre-ordering. Ready in days, not months. Try the full working demo below, built for a fictional café.
+                    </p>
+                    <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <button
+                            onclick="switchView('demo')"
+                            class="inline-flex items-center justify-center gap-2 bg-ink hover:bg-neutral-800 active:scale-[0.99] text-paper px-7 py-3.5 rounded-full text-sm font-medium transition-all"
+                         type="button">
+                            <span>Try the Live Demo</span>
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                        </button>
+                        <a
+                            href="#inquiry"
+                            class="inline-flex items-center justify-center px-7 py-3.5 rounded-full text-sm font-medium text-ink border border-line hover:bg-canvas active:scale-[0.99] transition-all"
+                        >
+                            Get a Quote
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured Case Study: Velvet & Roast -->
+        <section id="work" class="border-b border-line bg-canvas/50">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 reveal-item">
+                    <div>
+                        <p class="text-xs font-medium uppercase tracking-[0.16em] text-muted mb-2">Self-Initiated Concept Project · Not a commissioned client website</p>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-ink">Selected Work</h2>
+                    </div>
+                    <p class="text-sm text-muted max-w-md">
+                        Test the full interactive experience below or switch to full-screen demo mode to customize drinks and place a sample pickup order.
+                    </p>
+                </div>
+
+                <!-- Case Study Card -->
+                <div class="bg-paper border border-line rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:shadow-md transition-shadow duration-300 reveal-item interactive-tilt">
+                    <div class="lg:col-span-6 relative min-h-[260px] sm:min-h-[340px] bg-canvas border-b lg:border-b-0 lg:border-r border-line overflow-hidden">
+                        <img
+                            src="https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=900&q=85"
+                            alt="Velvet and Roast iced drink preview"
+                            onerror="this.src='https://placehold.co/800x600/F2EFEA/1E1916?text=Velvet+%26+Roast'"
+                            class="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-105"
+                         loading="eager" decoding="async">
+                    </div>
+                    <div class="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-between space-y-6">
+                        <div class="space-y-4">
+                            <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
+                                <span class="px-3 py-1 rounded-full bg-canvas border border-line text-ink font-medium">Concept Design · Fictional Brand</span>
+                                <span>&bull;</span>
+                                <span>Interactive Menu &amp; Pre-Order Flow</span>
+                            </div>
+                            <h3 class="font-serif text-2xl sm:text-3xl font-semibold text-ink">
+                                Velvet &amp; Roast — Specialty Coffee &amp; Matcha
+                            </h3>
+                            <p class="text-sm sm:text-base text-muted leading-relaxed">
+                                Designed for a multi-location coffee and ceremonial matcha concept. Guests can filter hot coffee, iced coffee, and matcha drinks, tailor milk, syrup, sweetness, and ice levels, and schedule a pickup window with live bag totals.
+                            </p>
+                            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-xs text-ink/85">
+                                <li class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-matcha"></span>
+                                    Category filtering &amp; drink cards
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-matcha"></span>
+                                    Live modifier &amp; price calculation
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-matcha"></span>
+                                    Pickup window &amp; bag drawer
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-matcha"></span>
+                                    Mobile-first responsive layout
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="pt-4 border-t border-line flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                            <button
+                                onclick="switchView('demo')"
+                                class="inline-flex items-center justify-center gap-2 bg-ink hover:bg-neutral-800 active:scale-[0.99] text-paper px-6 py-3 rounded-full text-sm font-medium transition-all"
+                             type="button">
+                                <span>Open Full-Screen Demo</span>
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+                            </button>
+                            <a
+                                href="#embedded-demo-anchor"
+                                class="inline-flex items-center justify-center px-5 py-3 rounded-full text-sm font-medium text-ink border border-line hover:bg-canvas transition-colors"
+                            >
+                                Try Below
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ritual & Editorial Cadence Strip -->
+        <div class="border-b border-line bg-canvas overflow-hidden select-none">
+            <div class="editorial-marquee-track py-3 text-xs font-medium uppercase tracking-[0.2em] text-muted">
+                <span class="mx-6">Whisk. Pour. Unwind.</span>
+                <span class="mx-6 text-line">&bull;</span>
+                <span class="mx-6">First-Harvest Uji Matcha &amp; Small-Batch Espresso</span>
+                <span class="mx-6 text-line">&bull;</span>
+                <span class="mx-6">Effortless Mobile Pickup Flow</span>
+                <span class="mx-6 text-line">&bull;</span>
+                <span class="mx-6">Crafted for Independent Cafes</span>
+                <span class="mx-6 text-line">&bull;</span>
+                <span class="mx-6">Whisk. Pour. Unwind.</span>
+                <span class="mx-6 text-line">&bull;</span>
+                <span class="mx-6">First-Harvest Uji Matcha &amp; Small-Batch Espresso</span>
+                <span class="mx-6 text-line">&bull;</span>
+                <span class="mx-6">Effortless Mobile Pickup Flow</span>
+                <span class="mx-6 text-line">&bull;</span>
+                <span class="mx-6">Crafted for Independent Cafes</span>
+                <span class="mx-6 text-line">&bull;</span>
+            </div>
+        </div>
+
+        <!-- Interactive Embedded Sandbox -->
+        <section id="embedded-demo-anchor" class="border-b border-line bg-paper">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 reveal-item">
+                    <div>
+                        <p class="text-xs font-medium uppercase tracking-[0.16em] text-muted mb-2">Interactive Preview</p>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-ink">Try the Cafe Prototype Live</h2>
+                    </div>
+                    <button
+                        onclick="switchView('demo')"
+                        class="self-start sm:self-auto text-xs font-semibold text-ink underline underline-offset-4 hover:text-muted transition-colors"
+                     type="button">
+                        Expand to full viewport &rarr;
+                    </button>
+                </div>
+
+                <div class="rounded-3xl border border-line bg-canvas overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.03)] reveal-item">
+                    <div class="px-4 sm:px-6 py-3 bg-paper border-b border-line flex items-center justify-between text-xs text-muted">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-line"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-line"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-line"></span>
+                            <span class="ml-2 font-medium text-ink">velvet-and-roast.prototype</span>
+                        </div>
+                        <span>Interactive Menu &amp; Customizer</span>
+                    </div>
+                    <div id="embedded-demo-host"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Transparent Packages & Pricing -->
+        <section id="packages" class="border-b border-line bg-canvas/50">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+                <div class="max-w-xl mb-12 reveal-item">
+                    <p class="text-xs font-medium uppercase tracking-[0.16em] text-muted mb-2">Clear Scope &amp; Pricing</p>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-ink">Engagement Tiers</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Tier 1 -->
+                    <div class="bg-paper border border-line rounded-3xl p-7 flex flex-col justify-between space-y-6 hover:-translate-y-1 hover:shadow-md transition-all duration-300 reveal-item interactive-tilt">
+                        <div class="space-y-3">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-muted">Starter</p>
+                            <h3 class="font-serif text-2xl font-semibold text-ink">Cafe Landing &amp; Menu</h3>
+                            <p class="text-2xl font-semibold text-ink">$450 <span class="text-xs font-normal text-muted">typical project</span></p>
+                            <p class="text-sm text-muted leading-relaxed">
+                                A crisp single-page web presence with hours, locations, brand story, and a browsable mobile menu.
+                            </p>
+                            <ul class="space-y-2 pt-2 text-xs text-ink/80">
+                                <li>&bull; Responsive design for mobile &amp; desktop</li>
+                                <li>&bull; Categorized drink &amp; pastry menu</li>
+                                <li>&bull; Delivered in 3–5 business days</li>
+                            </ul>
+                        </div>
+                        <button onclick="selectPackageAndScroll('Cafe Landing & Menu ($450)')" class="w-full py-3 px-5 rounded-full border border-line hover:bg-canvas active:scale-[0.99] text-sm font-medium text-ink transition-all" type="button">
+                            Select Starter
+                        </button>
+                    </div>
+
+                    <!-- Tier 2 -->
+                    <div class="bg-ink text-paper border border-ink rounded-3xl p-7 flex flex-col justify-between space-y-6 shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all duration-300 reveal-item interactive-tilt">
+                        <div class="space-y-3">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-paper/70">Most Popular</p>
+                            <h3 class="font-serif text-2xl font-semibold">Interactive Ordering Prototype</h3>
+                            <p class="text-2xl font-semibold">$850 <span class="text-xs font-normal text-paper/70">typical project</span></p>
+                            <p class="text-sm text-paper/75 leading-relaxed">
+                                Full drink customizer (milk, syrups, sweetness, ice), pickup time selection, and order bag flow ready for user testing or launch.
+                            </p>
+                            <ul class="space-y-2 pt-2 text-xs text-paper/85">
+                                <li>&bull; Everything in Cafe Landing &amp; Menu</li>
+                                <li>&bull; Interactive modifier modal &amp; pricing</li>
+                                <li>&bull; Slide-over order bag &amp; pickup flow</li>
+                            </ul>
+                        </div>
+                        <button onclick="selectPackageAndScroll('Interactive Ordering Prototype ($850)')" class="w-full py-3 px-5 rounded-full bg-paper hover:bg-accentSoft active:scale-[0.99] text-sm font-semibold text-ink transition-all" type="button">
+                            Select Ordering Prototype
+                        </button>
+                    </div>
+
+                    <!-- Tier 3 -->
+                    <div class="bg-paper border border-line rounded-3xl p-7 flex flex-col justify-between space-y-6 hover:-translate-y-1 hover:shadow-md transition-all duration-300 reveal-item interactive-tilt">
+                        <div class="space-y-3">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-muted">Multi-Location</p>
+                            <h3 class="font-serif text-2xl font-semibold text-ink">Custom Brand &amp; Rollout</h3>
+                            <p class="text-2xl font-semibold text-ink">$1,400+ <span class="text-xs font-normal text-muted">custom scope</span></p>
+                            <p class="text-sm text-muted leading-relaxed">
+                                Tailored visual direction, multi-store location switching, seasonal specials, and hands-on iteration with your team.
+                            </p>
+                            <ul class="space-y-2 pt-2 text-xs text-ink/80">
+                                <li>&bull; Custom palette, typography &amp; photography direction</li>
+                                <li>&bull; Multi-location hours &amp; pickup notes</li>
+                                <li>&bull; Two revision rounds included</li>
+                            </ul>
+                        </div>
+                        <button onclick="selectPackageAndScroll('Custom Brand & Rollout ($1,400+)')" class="w-full py-3 px-5 rounded-full border border-line hover:bg-canvas active:scale-[0.99] text-sm font-medium text-ink transition-all" type="button">
+                            Select Custom Rollout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How it works -->
+        <section id="process" class="border-b border-line bg-paper">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+                <div class="max-w-xl mb-12 reveal-item">
+                    <p class="text-xs font-medium uppercase tracking-[0.16em] text-muted mb-2">How it works</p>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-ink">From first message to launch</h2>
+                </div>
+                <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <li class="reveal-item border-t border-ink/80 pt-5 space-y-2">
+                        <p class="font-serif text-2xl text-ink">01</p>
+                        <h3 class="font-semibold text-ink">Short call or chat</h3>
+                        <p class="text-sm text-muted leading-relaxed">You tell me about your café, your menu and what you need. 15–20 minutes, no obligation.</p>
+                    </li>
+                    <li class="reveal-item border-t border-ink/80 pt-5 space-y-2">
+                        <p class="font-serif text-2xl text-ink">02</p>
+                        <h3 class="font-semibold text-ink">Menu &amp; style</h3>
+                        <p class="text-sm text-muted leading-relaxed">You send your menu, photos and logo. I suggest a look that fits your brand.</p>
+                    </li>
+                    <li class="reveal-item border-t border-ink/80 pt-5 space-y-2">
+                        <p class="font-serif text-2xl text-ink">03</p>
+                        <h3 class="font-semibold text-ink">First version</h3>
+                        <p class="text-sm text-muted leading-relaxed">You get a working link to click through on your own phone, and we polish it together.</p>
+                    </li>
+                    <li class="reveal-item border-t border-ink/80 pt-5 space-y-2">
+                        <p class="font-serif text-2xl text-ink">04</p>
+                        <h3 class="font-semibold text-ink">Launch</h3>
+                        <p class="text-sm text-muted leading-relaxed">I publish the site on your domain and show you how to update prices and items.</p>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- About -->
+        <section id="about" class="border-b border-line bg-canvas/50">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
+                <div class="md:col-span-4 reveal-item">
+                    <!-- Brand artwork: love-love-web -->
+                    <div class="llw-art" role="img" aria-label="love-love-web logo: two overlapping hearts inside a browser window">
+                        <div class="llw-art-bar"><span></span><span></span><span></span><em>love-love-web.design</em></div>
+                        <svg class="llw-art-hearts" viewBox="0 0 34 24" aria-hidden="true">
+                            <path class="llw-heart-fill" d="M12 21s-7-4.35-9.5-8.5C.9 9.6 2.4 5.5 6.2 5.1c2.1-.2 3.9 1 4.8 2.7.9-1.7 2.7-2.9 4.8-2.7 3.8.4 5.3 4.5 3.7 7.4C19 16.65 12 21 12 21z"/>
+                            <path class="llw-heart-line" transform="translate(9 0)" d="M12 21s-7-4.35-9.5-8.5C.9 9.6 2.4 5.5 6.2 5.1c2.1-.2 3.9 1 4.8 2.7.9-1.7 2.7-2.9 4.8-2.7 3.8.4 5.3 4.5 3.7 7.4C19 16.65 12 21 12 21z"/>
+                        </svg>
+                        <div class="llw-art-name">love&#8209;love&#8209;web</div>
+                        <div class="llw-art-tag">websites made with love</div>
+                    </div>
+                </div>
+                <div class="md:col-span-8 space-y-5 reveal-item">
+                    <p class="text-xs font-medium uppercase tracking-[0.16em] text-muted">About me</p>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-ink">Hi, this is <span class="italic">love-love-web</span>.</h2>
+                    <!-- REPLACE: 2–3 sentences about yourself -->
+                    <p class="text-base text-muted leading-relaxed max-w-2xl">
+                        I’m a web designer who builds websites for independent coffee shops and cafés. I care about the details guests notice: fast loading on a phone, a menu that’s easy to read, and ordering that takes seconds.
+                    </p>
+                    <p class="text-base text-muted leading-relaxed max-w-2xl">
+                        I work remotely with cafés anywhere and reply within one business day.
+                    </p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <a href="https://t.me/telephone0901" target="_blank" rel="noopener" class="inline-flex items-center justify-center px-5 py-2.5 rounded-full border border-line bg-paper hover:bg-accentSoft text-sm font-medium text-ink transition-colors">Telegram · @telephone0901</a>
+                        <a href="mailto:haradzyuko@mail.ru" class="inline-flex items-center justify-center px-5 py-2.5 rounded-full border border-line bg-paper hover:bg-accentSoft text-sm font-medium text-ink transition-colors">haradzyuko@mail.ru</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section id="faq" class="border-b border-line bg-paper">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+                <div class="mb-10 reveal-item">
+                    <p class="text-xs font-medium uppercase tracking-[0.16em] text-muted mb-2">Questions</p>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-ink">Before you ask</h2>
+                </div>
+                <div class="divide-y divide-line border-y border-line reveal-item">
+                    <details class="group py-5">
+                        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink">Can guests actually pay online?<span class="text-muted transition-transform group-open:rotate-45">+</span></summary>
+                        <p class="mt-3 text-sm text-muted leading-relaxed">The demo shows the full ordering flow without payment. For a live site, online payment can be connected through a payment provider such as Stripe or Square. We’ll agree on this before work starts.</p>
+                    </details>
+                    <details class="group py-5">
+                        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink">Who updates the menu and prices?<span class="text-muted transition-transform group-open:rotate-45">+</span></summary>
+                        <p class="mt-3 text-sm text-muted leading-relaxed">I’ll show you how to change items and prices yourself, or you can send me changes and I’ll update them for you.</p>
+                    </details>
+                    <details class="group py-5">
+                        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink">Do I need a domain and hosting?<span class="text-muted transition-transform group-open:rotate-45">+</span></summary>
+                        <p class="mt-3 text-sm text-muted leading-relaxed">Yes, a domain (your-cafe.com) costs about $10–20 a year. Hosting for a site like this is often free or a few dollars a month. I’ll help you set both up.</p>
+                    </details>
+                    <details class="group py-5">
+                        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink">What if I don’t like the first version?<span class="text-muted transition-transform group-open:rotate-45">+</span></summary>
+                        <p class="mt-3 text-sm text-muted leading-relaxed">That’s what the review step is for. We adjust colours, text and layout until it feels like your café.</p>
+                    </details>
+                    <details class="group py-5">
+                        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink">Is Velvet &amp; Roast a real café?<span class="text-muted transition-transform group-open:rotate-45">+</span></summary>
+                        <p class="mt-3 text-sm text-muted leading-relaxed">No. It’s a fictional café I created to show what your site could look like. Your version will use your own name, menu and photos.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <!-- Direct Inquiry Form -->
+        <section id="inquiry" class="bg-canvas/50 border-b border-line">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+                <div class="bg-paper border border-line rounded-3xl p-6 sm:p-10 shadow-[0_1px_2px_rgba(0,0,0,0.03)] reveal-item">
+                    <div class="space-y-2 mb-8">
+                        <p class="text-xs font-medium uppercase tracking-[0.16em] text-muted">Start a Project</p>
+                        <h2 class="font-serif text-3xl font-semibold tracking-tight text-ink">Request a Website or Custom Menu</h2>
+                        <p class="text-sm text-muted">
+                            Share your coffee shop or hospitality concept, preferred timeline, and what you’d like to build.
+                        </p>
+                        <p class="text-sm text-muted">
+                            Prefer to message? <a href="https://t.me/telephone0901" target="_blank" rel="noopener" class="font-medium text-ink underline underline-offset-4">Telegram @telephone0901</a> or <a href="mailto:haradzyuko@mail.ru" class="font-medium text-ink underline underline-offset-4">haradzyuko@mail.ru</a>
+                        </p>
+                    </div>
+
+                    <form id="inquiry-form" action="https://api.web3forms.com/submit" method="POST" onsubmit="submitInquiry(event)" class="space-y-5">
+                        <!-- Web3Forms Access Key -->
+                        <input type="hidden" name="access_key" value="9a7a54fb-3b11-435b-966a-195e632fe59b">
+                        <input type="hidden" name="subject" value="New Cafe / Hospitality Website Inquiry">
+                        <input type="hidden" name="from_name" value="Velvet & Roast Website">
+                        <input type="text" name="botcheck" class="hidden" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="inq-name" class="block text-xs font-semibold uppercase tracking-wider text-ink mb-1.5">Full Name</label>
+                                <input id="inq-name" name="name" type="text" required placeholder="Alex Rivera" class="w-full px-4 py-3 rounded-xl bg-canvas border border-line text-sm text-ink focus:outline-none focus:border-ink focus:bg-paper transition-colors">
+                            </div>
+                            <div>
+                                <label for="inq-phone" class="block text-xs font-semibold uppercase tracking-wider text-ink mb-1.5">Phone Number</label>
+                                <input id="inq-phone" name="phone" type="tel" required placeholder="+1 (555) 123-4567" class="w-full px-4 py-3 rounded-xl bg-canvas border border-line text-sm text-ink focus:outline-none focus:border-ink focus:bg-paper transition-colors">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="inq-email" class="block text-xs font-semibold uppercase tracking-wider text-ink mb-1.5">Email Address</label>
+                                <input id="inq-email" name="email" type="email" required placeholder="alex@roastery.com" class="w-full px-4 py-3 rounded-xl bg-canvas border border-line text-sm text-ink focus:outline-none focus:border-ink focus:bg-paper transition-colors">
+                            </div>
+                            <div>
+                                <label for="inq-company" class="block text-xs font-semibold uppercase tracking-wider text-ink mb-1.5">Coffee Shop / Business Name</label>
+                                <input id="inq-company" name="company" type="text" placeholder="Velvet &amp; Roast" class="w-full px-4 py-3 rounded-xl bg-canvas border border-line text-sm text-ink focus:outline-none focus:border-ink focus:bg-paper transition-colors">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="inq-package" class="block text-xs font-semibold uppercase tracking-wider text-ink mb-1.5">Service Package</label>
+                            <select id="inq-package" name="package" class="w-full px-4 py-3 rounded-xl bg-canvas border border-line text-sm text-ink focus:outline-none focus:border-ink focus:bg-paper transition-colors">
+                                <option value="Cafe Landing &amp; Menu ($450)">Cafe Landing &amp; Menu ($450)</option>
+                                <option value="Interactive Ordering Prototype ($850)" selected>Interactive Ordering Prototype ($850)</option>
+                                <option value="Custom Brand &amp; Rollout ($1,400+)">Custom Brand &amp; Rollout ($1,400+)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="inq-notes" class="block text-xs font-semibold uppercase tracking-wider text-ink mb-1.5">Project Notes</label>
+                            <textarea id="inq-notes" name="message" rows="4" required placeholder="Tell me about your menu, drink modifiers, locations, or launch target..." class="w-full px-4 py-3 rounded-xl bg-canvas border border-line text-sm text-ink focus:outline-none focus:border-ink focus:bg-paper transition-colors"></textarea>
+                        </div>
+
+                        <p class="text-xs leading-relaxed text-muted">Your details are used only to respond to this project inquiry. Please don’t include payment details or other sensitive personal data.</p>
+                        <p id="inquiry-error" role="alert" aria-live="assertive" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3"></p>
+
+                        <button id="inquiry-submit-btn" type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-ink hover:bg-neutral-800 disabled:opacity-60 text-paper px-8 py-3.5 rounded-full text-sm font-medium transition-colors">
+                            <span id="inquiry-submit-label">Send Inquiry</span>
+                        </button>
+                    </form>
+
+                    <!-- Inquiry Confirmation State -->
+                    <div id="inquiry-confirmation" role="status" aria-live="polite" class="hidden rounded-2xl bg-canvas border border-line p-6 space-y-3">
+                        <p class="text-xs font-semibold uppercase tracking-widest text-matcha">Inquiry Sent</p>
+                        <h3 id="inq-conf-title" class="font-serif text-2xl font-semibold text-ink">Thank you.</h3>
+                        <p id="inq-conf-body" class="text-sm text-muted leading-relaxed"></p>
+                        <button onclick="resetInquiryForm()" class="mt-2 inline-flex items-center px-5 py-2.5 rounded-full border border-line bg-paper hover:bg-accentSoft text-xs font-semibold text-ink transition-colors" type="button">
+                            Send Another Note
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Portfolio Footer -->
+        <footer class="bg-paper">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
+                <p>&copy; 2026 love-love-web &bull; Websites for coffee shops &amp; cafés &bull; <a href="https://t.me/telephone0901" target="_blank" rel="noopener" class="hover:text-ink underline-offset-4 hover:underline">Telegram</a> &bull; <a href="mailto:haradzyuko@mail.ru" class="hover:text-ink underline-offset-4 hover:underline">haradzyuko@mail.ru</a></p>
+                <button onclick="switchView('demo')" class="font-medium text-ink hover:underline" type="button">
+                    Try the Live Demo &rarr;
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ==================== FULL-SCREEN DEMO VIEW ==================== -->
+    <div id="demo-view" class="hidden bg-[#FAF9F6] text-[#2C1E16]">
+        <!-- Demo Sub-Header Bar -->
+        <div class="bg-[#F2EFEA] border-b border-[#E8E2D9]">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="flex items-center gap-2 text-[#2C1E16]/80">
+                    <span class="inline-block w-2 h-2 rounded-full bg-[#5D7356]"></span>
+                    <span class="font-semibold">Velvet &amp; Roast</span>
+                    <span>&bull; Demo project by love-love-web</span>
+                </div>
+                <button
+                    onclick="switchView('portfolio')"
+                    class="inline-flex items-center gap-1.5 font-semibold text-[#2C1E16] hover:underline"
+                 type="button">
+                    <span>&larr; Back to Overview</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Demo Hero -->
+        <section class="relative overflow-hidden border-b border-[#E8E2D9]/70">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F2EFEA] border border-[#E8E2D9] text-xs font-medium uppercase tracking-widest text-[#2C1E16]/80">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#5D7356]"></span>
+                        Demo Locations · Fictional
+                    </div>
+                    <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.1] tracking-tight text-[#2C1E16]">
+                        Small-batch espresso &amp; ceremonial <span class="italic text-[#5D7356]">matcha</span>, crafted to order.
+                    </h1>
+                    <p class="text-base sm:text-lg text-[#2C1E16]/70 max-w-xl mx-auto lg:mx-0 font-light leading-relaxed">
+                        Explore a sample café menu and customize drinks in this interactive front-end prototype.
+                    </p>
+                    <p class="text-xs text-[#2C1E16]/60 max-w-xl mx-auto lg:mx-0">Concept demo only: no real payment, POS connection, order transmission or pickup service is active.</p>
+                    <div class="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
+                        <a href="#demo-menu" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#2C1E16] hover:bg-[#4A362A] text-[#FAF9F6] px-8 py-3.5 rounded-full text-sm font-medium transition-all shadow-sm hover:shadow">
+                            Start Order
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M5 12h14"></path>
+                                <path d="m12 5 7 7-7 7"></path>
+                            </svg>
+                        </a>
+                        <a href="#demo-about" class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3.5 rounded-full text-sm font-medium text-[#2C1E16]/80 hover:text-[#2C1E16] hover:bg-[#F2EFEA] transition-colors">
+                            Explore Our Roasts
+                        </a>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 relative">
+                    <div id="demo-hero-frame" class="relative rounded-3xl overflow-hidden bg-[#F2EFEA] border border-[#E8E2D9] aspect-[4/3] sm:aspect-square shadow-sm transition-transform duration-300 ease-out">
+                        <img
+                            id="demo-hero-img"
+                            src="https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=900&q=85"
+                            alt="Iced oat milk latte poured over clear ice"
+                            onerror="this.src='https://placehold.co/800x800/E8E2D9/2C1E16?text=Velvet+%26+Roast'"
+                            class="w-full h-full object-cover object-center transition-transform duration-300 ease-out"
+                         loading="lazy" decoding="async">
+                        <div class="absolute bottom-4 left-4 right-4 sm:right-auto bg-[#FAF9F6]/95 backdrop-blur-sm border border-[#E8E2D9] rounded-2xl p-3.5 sm:p-4 shadow-sm flex items-center gap-3.5 float-subtle">
+                            <div class="w-10 h-10 rounded-full bg-[#E9EFE7] text-[#5D7356] flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 2v4"></path><path d="m16.2 7.8 2.9-2.9"></path><path d="M18 12h4"></path><path d="m16.2 16.2 2.9 2.9"></path><path d="M12 18v4"></path><path d="m4.9 19.1 2.9-2.9"></path><path d="M2 12h4"></path><path d="m4.9 4.9 2.9 2.9"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-[#5D7356]">Seasonal Pick</p>
+                                <p class="font-serif text-sm font-semibold text-[#2C1E16]">Strawberry Cloud Matcha</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cinematic scroll film: video playback is scrubbed by the visitor's scroll -->
+        <section id="cinematic-film" class="relative bg-[#17110d] text-[#FAF9F6]" aria-label="Velvet and Roast cinematic coffee film">
+          <div class="cinematic-film-sticky relative h-[100svh] min-h-[620px] overflow-hidden">
+            <video id="cinematic-film-video" class="absolute inset-0 h-full w-full object-cover" muted playsinline preload="metadata" poster="https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=1800&q=85" aria-label="Barista preparing coffee">
+              <source src="https://videos.pexels.com/video-files/4377784/4377784-hd_1920_1080_25fps.mp4" type="video/mp4">
+            </video>
+            <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/30 to-black/10"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10"></div>
+            <div class="relative z-10 flex h-full items-end px-6 pb-14 sm:px-12 sm:pb-20 lg:px-[9vw]">
+              <div class="max-w-3xl">
+                <p class="cinematic-kicker mb-5 text-[10px] sm:text-xs uppercase tracking-[.32em] text-[#d4b58a]">Velvet &amp; Roast · The ritual</p>
+                <h2 id="cinematic-film-title" class="font-serif text-5xl leading-[.98] sm:text-7xl lg:text-[6.5rem]">A little pause.<br><em class="font-normal">A better ritual.</em></h2>
+                <p id="cinematic-film-copy" class="mt-6 max-w-md text-sm leading-7 text-white/75 sm:text-base">Every cup begins long before the first sip.</p>
+                <div class="mt-10 flex items-center gap-4">
+                  <span id="cinematic-film-step" class="font-serif text-sm text-[#d4b58a]">01 / 03</span>
+                  <div class="h-px w-28 overflow-hidden bg-white/30"><div id="cinematic-film-progress" class="h-full w-0 bg-[#d4b58a]"></div></div>
+                  <span class="text-[9px] uppercase tracking-[.25em] text-white/60">Scroll to explore</span>
+                </div>
+              </div>
+            </div>
+            <div class="absolute right-6 top-1/2 z-10 hidden -translate-y-1/2 rotate-90 text-[9px] uppercase tracking-[.35em] text-white/60 sm:block">Crafted slowly · Served warmly</div>
+          </div>
+        </section>
+
+        <!-- Editorial brand strip: inspired by cinematic studio storytelling -->
+        <div class="signature-marquee" aria-label="Specialty coffee, slow mornings, thoughtful craft">
+            <div class="signature-marquee-track" id="signature-marquee-track">
+                <span class="signature-marquee-item">Specialty coffee <i>✳</i> Slow mornings <i>✳</i> Thoughtful craft <i>✳</i> Matcha moments <i>✳</i></span>
+                <span class="signature-marquee-item" aria-hidden="true">Specialty coffee <i>✳</i> Slow mornings <i>✳</i> Thoughtful craft <i>✳</i> Matcha moments <i>✳</i></span>
+            </div>
+        </div>
+
+        <!-- Demo Menu Host (populated dynamically) -->
+        <div id="demo-menu-host"></div>
+
+        <!-- Demo Craft Section -->
+        <section id="demo-about" class="border-t border-[#E8E2D9]/80 bg-[#F2EFEA]/60">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="space-y-2">
+                    <p class="font-serif text-lg font-semibold text-[#2C1E16]">01. Direct-Trade Espresso</p>
+                    <p class="text-sm text-[#2C1E16]/70 leading-relaxed">A fictional house-roast profile with notes of toasted hazelnut, dark cocoa, and bright citrus finish.</p>
+                </div>
+                <div class="space-y-2">
+                    <p class="font-serif text-lg font-semibold text-[#5D7356]">02. First-Harvest Matcha</p>
+                    <p class="text-sm text-[#2C1E16]/70 leading-relaxed">A sample ceremonial-matcha menu concept, whisked to order with creamy oat milk or fruit cold foam.</p>
+                </div>
+                <div class="space-y-2">
+                    <p class="font-serif text-lg font-semibold text-[#2C1E16]">03. House-Made Syrups</p>
+                    <p class="text-sm text-[#2C1E16]/70 leading-relaxed">Shown as a sample menu story: small-batch syrups using Madagascar vanilla bean, organic brown sugar, and wildflower lavender.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Demo Footer -->
+        <footer class="border-t border-[#E8E2D9] bg-[#FAF9F6]">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
+                <div class="space-y-3">
+                    <span class="font-serif text-xl font-semibold text-[#2C1E16] block">Velvet &amp; Roast</span>
+                    <p class="text-[#2C1E16]/65 leading-relaxed">Modern neighborhood coffee &amp; matcha bars built for slow mornings and quick pick-ups.</p>
+                    <p class="text-xs font-medium text-[#2C1E16]/80">@velvetandroast</p>
+                </div>
+                <div class="space-y-2">
+                    <h4 class="font-semibold text-[#2C1E16] uppercase tracking-wider text-xs">Portland, OR</h4>
+                    <p class="text-[#2C1E16]/70">412 NW 11th Ave, Suite B<br>Portland, OR 97209</p>
+                    <p class="text-[#2C1E16]/60 text-xs pt-1">Mon–Fri: 7am – 6pm<br>Sat–Sun: 8am – 5pm</p>
+                </div>
+                <div class="space-y-2">
+                    <h4 class="font-semibold text-[#2C1E16] uppercase tracking-wider text-xs">Toronto, ON</h4>
+                    <p class="text-[#2C1E16]/70">782 Queen St West<br>Toronto, ON M6J 1G2</p>
+                    <p class="text-[#2C1E16]/60 text-xs pt-1">Mon–Fri: 7:30am – 6pm<br>Sat–Sun: 8:30am – 5:30pm</p>
+                </div>
+                <div class="space-y-2">
+                    <h4 class="font-semibold text-[#2C1E16] uppercase tracking-wider text-xs">Pre-Order Info</h4>
+                    <p class="text-[#2C1E16]/70">In a live version, orders go straight to the café’s tablet or inbox. In this demo, nothing is sent.</p>
+                    <p class="text-[#2C1E16]/50 text-xs pt-2">&copy; 2026 Velvet &amp; Roast Coffee Co.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ==================== DRINK CUSTOMIZER MODAL ==================== -->
+    <div id="customizer-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-0 sm:p-4" aria-modal="true" role="dialog" aria-labelledby="modal-drink-name">
+        <div onclick="closeCustomizer()" id="customizer-backdrop" class="modal-backdrop absolute inset-0 bg-[#2C1E16]/40 backdrop-blur-[2px] opacity-0"></div>
+        <div id="customizer-panel" class="modal-panel relative w-full sm:max-w-lg max-h-[92vh] sm:max-h-[88vh] bg-[#FAF9F6] text-[#2C1E16] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#E8E2D9] flex flex-col overflow-hidden translate-y-8 opacity-0 mt-auto sm:mt-0">
+            <div class="relative h-44 sm:h-48 shrink-0 bg-[#F2EFEA] overflow-hidden">
+                <img id="modal-drink-img" src="" alt="Drink preview" class="w-full h-full object-cover" loading="lazy" decoding="async">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#2C1E16]/60 via-transparent to-transparent"></div>
+                <button onclick="closeCustomizer()" aria-label="Close customizer" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#FAF9F6]/90 hover:bg-[#FAF9F6] text-[#2C1E16] flex items-center justify-center shadow-sm transition-colors" type="button">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+                <div class="absolute bottom-4 left-5 right-5 text-[#FAF9F6]">
+                    <span id="modal-drink-badge" class="inline-block text-[10px] font-semibold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[#FAF9F6]/20 backdrop-blur-sm mb-1.5">Category</span>
+                    <h3 id="modal-drink-name" class="font-serif text-2xl font-semibold leading-tight">Drink Name</h3>
+                </div>
+            </div>
+
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1">
+                <p id="modal-drink-notes" class="text-sm text-[#2C1E16]/70 -mt-2"></p>
+
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <label class="text-xs font-semibold uppercase tracking-wider text-[#2C1E16]">Size</label>
+                        <span class="text-xs text-[#2C1E16]/50">Required</span>
+                    </div>
+                    <div id="opt-size" class="grid grid-cols-3 gap-2.5"></div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <label class="text-xs font-semibold uppercase tracking-wider text-[#2C1E16]">Milk Choice</label>
+                        <span class="text-xs text-[#2C1E16]/50">Select 1</span>
+                    </div>
+                    <div id="opt-milk" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <label class="text-xs font-semibold uppercase tracking-wider text-[#2C1E16]">Syrup &amp; Flavor</label>
+                        <span class="text-xs text-[#2C1E16]/50">Optional</span>
+                    </div>
+                    <div id="opt-syrup" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <label class="text-xs font-semibold uppercase tracking-wider text-[#2C1E16]">Sweetness Level</label>
+                    </div>
+                    <div id="opt-sweetness" class="grid grid-cols-5 gap-1.5"></div>
+                </div>
+
+                <div id="ice-section">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <label class="text-xs font-semibold uppercase tracking-wider text-[#2C1E16]">Ice Level</label>
+                    </div>
+                    <div id="opt-ice" class="grid grid-cols-4 gap-2"></div>
+                </div>
+            </div>
+
+            <div class="p-4 sm:p-5 bg-[#FAF9F6] border-t border-[#E8E2D9] flex items-center gap-3 shrink-0">
+                <div class="inline-flex items-center border border-[#E8E2D9] rounded-full bg-[#F2EFEA]/60 p-1">
+                    <button onclick="changeModalQty(-1)" class="w-8 h-8 rounded-full hover:bg-[#E8E2D9] flex items-center justify-center text-[#2C1E16] font-medium transition-colors" type="button">&minus;</button>
+                    <span id="modal-qty" class="w-7 text-center text-sm font-semibold">1</span>
+                    <button onclick="changeModalQty(1)" class="w-8 h-8 rounded-full hover:bg-[#E8E2D9] flex items-center justify-center text-[#2C1E16] font-medium transition-colors" type="button">+</button>
+                </div>
+
+                <button onclick="addToCartFromModal()" id="modal-add-btn" class="flex-1 bg-[#2C1E16] hover:bg-[#4A362A] text-[#FAF9F6] py-3 px-5 rounded-full text-sm font-medium transition-all flex items-center justify-between shadow-sm" type="button">
+                    <span>Add to Order</span>
+                    <span id="modal-total-price" class="font-semibold">$5.50</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PRE-ORDER CART DRAWER ==================== -->
+    <div id="cart-drawer" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog" aria-labelledby="cart-title">
+        <div onclick="closeCart()" id="cart-backdrop" class="modal-backdrop absolute inset-0 bg-[#2C1E16]/40 backdrop-blur-[2px] opacity-0"></div>
+        <div id="cart-panel" class="drawer-panel absolute top-0 right-0 bottom-0 w-full max-w-md bg-[#FAF9F6] text-[#2C1E16] shadow-2xl border-l border-[#E8E2D9] flex flex-col translate-x-full">
+            <div class="px-6 py-5 border-b border-[#E8E2D9] flex items-center justify-between">
+                <div>
+                    <h3 class="font-serif text-2xl font-semibold">Your Order</h3>
+                    <p id="cart-subtitle" class="text-xs text-[#2C1E16]/60 mt-0.5">Pickup &bull; Ready in ~10-15 mins</p>
+                </div>
+                <button onclick="closeCart()" aria-label="Close cart" class="w-9 h-9 rounded-full bg-[#F2EFEA] hover:bg-[#E8E2D9] text-[#2C1E16] flex items-center justify-center transition-colors" type="button">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+
+            <div id="cart-content-view" class="flex-1 flex flex-col overflow-hidden">
+                <div id="cart-items-list" class="flex-1 overflow-y-auto px-6 py-4 space-y-4"></div>
+
+                <div id="cart-footer" class="px-6 py-5 border-t border-[#E8E2D9] bg-[#F2EFEA]/40 space-y-4">
+                    <div>
+                        <label class="text-xs font-semibold uppercase tracking-wider text-[#2C1E16]/80 block mb-2">Pickup Time</label>
+                        <div id="pickup-time-options" class="grid grid-cols-3 gap-2 text-xs"></div>
+                    </div>
+
+                    <div>
+                        <label for="customer-name" class="text-xs font-semibold uppercase tracking-wider text-[#2C1E16]/80 block mb-1.5">Name for Pickup</label>
+                        <input id="customer-name" type="text" placeholder="e.g., Jordan" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] border border-[#E8E2D9] text-sm focus:outline-none focus:border-[#2C1E16] transition-colors">
+                        <p id="name-error" class="hidden text-xs text-red-700 mt-1">Please enter your name so we can label your cup.</p>
+                    </div>
+
+                    <div class="space-y-1.5 text-sm pt-1 border-t border-[#E8E2D9]/80">
+                        <div class="flex justify-between text-[#2C1E16]/70">
+                            <span>Subtotal</span>
+                            <span id="cart-subtotal">$0.00</span>
+                        </div>
+                        <div class="flex justify-between text-[#2C1E16]/70">
+                            <span>Sample Tax (demo rate 8.5%)</span>
+                            <span id="cart-tax">$0.00</span>
+                        </div>
+                        <div class="flex justify-between font-semibold text-base text-[#2C1E16] pt-1.5">
+                            <span>Total</span>
+                            <span id="cart-total">$0.00</span>
+                        </div>
+                    </div>
+
+                    <button onclick="placeOrder()" class="w-full bg-[#2C1E16] hover:bg-[#4A362A] text-[#FAF9F6] py-3.5 rounded-full text-sm font-medium transition-all shadow-sm" type="button">
+                        Place Sample Pre-Order
+                    </button>
+                </div>
+            </div>
+
+            <div id="cart-confirmation-view" class="hidden flex-1 flex-col items-center justify-center text-center p-8 space-y-5">
+                <div class="w-16 h-16 rounded-full bg-[#E9EFE7] text-[#5D7356] flex items-center justify-center">
+                    <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                </div>
+                <div class="space-y-1">
+                    <p class="text-xs font-semibold uppercase tracking-widest text-[#5D7356]">Sample Order Preview · Not Submitted</p>
+                    <h4 id="conf-order-number" class="font-serif text-3xl font-semibold text-[#2C1E16]">#VR-482</h4>
+                </div>
+                <p id="conf-message" class="text-sm text-[#2C1E16]/75 leading-relaxed max-w-xs" role="status" aria-live="polite">
+                    Sample summary only. This prototype does not send orders to a café.
+                </p>
+                <div class="w-full rounded-2xl bg-[#F2EFEA]/80 border border-[#E8E2D9] p-4 text-left text-xs space-y-2 text-[#2C1E16]/80">
+                    <div class="flex justify-between">
+                        <span>Name</span>
+                        <span id="conf-name" class="font-semibold text-[#2C1E16]">Jordan</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Pickup Window</span>
+                        <span id="conf-time" class="font-semibold text-[#2C1E16]">ASAP (~10-15m)</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Total</span>
+                        <span id="conf-total" class="font-semibold text-[#2C1E16]">$0.00</span>
+                    </div>
+                </div>
+                <button onclick="startNewOrder()" class="w-full bg-[#2C1E16] hover:bg-[#4A362A] text-[#FAF9F6] py-3 rounded-full text-sm font-medium transition-colors mt-2" type="button">
+                    Start Another Sample Order
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="bg-ink text-paper px-5 py-2.5 rounded-full text-sm font-medium shadow-lg flex items-center gap-2">
+            <svg class="w-4 h-4 text-matchaSoft" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span id="toast-text">Updated</span>
+        </div>
+    </div>
+
+        <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+        const MENU_ITEMS = [
+            {
+                id: 'sig-latte',
+                name: 'Signature Latte',
+                category: 'Hot Coffee',
+                price: 5.50,
+                isIced: false,
+                isMatcha: false,
+                notes: 'Double-shot house espresso, silky microfoam, toasted hazelnut finish.',
+                img: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=700&q=80'
+            },
+            {
+                id: 'classic-cap',
+                name: 'Classic Cappuccino',
+                category: 'Hot Coffee',
+                price: 4.95,
+                isIced: false,
+                isMatcha: false,
+                notes: 'Equal parts rich espresso, steamed milk, and airy velvety foam.',
+                img: 'https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=700&q=80'
+            },
+            {
+                id: 'vanilla-iced-latte',
+                name: 'Vanilla Bean Iced Latte',
+                category: 'Iced Coffee',
+                price: 6.00,
+                isIced: true,
+                isMatcha: false,
+                notes: 'Chilled espresso poured over ice with house Madagascar vanilla syrup.',
+                img: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=700&q=80'
+            },
+            {
+                id: 'brown-sugar-oat',
+                name: 'Brown Sugar Oat Shaken Espresso',
+                category: 'Iced Coffee',
+                price: 6.25,
+                isIced: true,
+                isMatcha: false,
+                notes: 'Shaken cinnamon espresso, dark brown sugar, topped with creamy oat milk.',
+                img: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=700&q=80'
+            },
+            {
+                id: 'ceremonial-matcha',
+                name: 'Ceremonial Iced Matcha Latte',
+                category: 'Matcha & Tea',
+                price: 6.50,
+                isIced: true,
+                isMatcha: true,
+                notes: 'First-harvest Uji matcha hand-whisked over cold milk and clear ice.',
+                img: 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=700&q=80'
+            },
+            {
+                id: 'strawberry-matcha',
+                name: 'Strawberry Cloud Matcha',
+                category: 'Matcha & Tea',
+                price: 6.95,
+                isIced: true,
+                isMatcha: true,
+                notes: 'Organic strawberry compote, oat milk, ceremonial matcha, sweet cold foam.',
+                img: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=700&q=80'
+            },
+            {
+                id: 'honey-lavender',
+                name: 'Honey Lavender Latte',
+                category: 'Hot Coffee',
+                price: 6.25,
+                isIced: false,
+                isMatcha: false,
+                notes: 'Wildflower honey, culinary lavender infusion, velvety espresso & milk.',
+                img: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=700&q=80'
+            },
+            {
+                id: 'cold-brew-foam',
+                name: 'Cold Brew with Cold Foam',
+                category: 'Iced Coffee',
+                price: 5.25,
+                isIced: true,
+                isMatcha: false,
+                notes: '18-hour slow-steeped cold brew crowned with salted vanilla sweet foam.',
+                img: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=700&q=80'
+            }
+        ];
+
+        const CATEGORIES = ['All', 'Hot Coffee', 'Iced Coffee', 'Matcha & Tea'];
+
+        const SIZES = [
+            { label: 'Small 12oz', add: 0 },
+            { label: 'Medium 16oz', add: 0.75 },
+            { label: 'Large 20oz', add: 1.25 }
+        ];
+
+        const MILKS = [
+            { label: 'Whole Milk', add: 0 },
+            { label: 'Skim Milk', add: 0 },
+            { label: 'Oat Milk', add: 0.80 },
+            { label: 'Almond Milk', add: 0.80 },
+            { label: 'Coconut Milk', add: 0.80 }
+        ];
+
+        const SYRUPS = [
+            { label: 'None', add: 0 },
+            { label: 'Vanilla', add: 0.60 },
+            { label: 'Caramel', add: 0.60 },
+            { label: 'Hazelnut', add: 0.60 },
+            { label: 'Brown Sugar', add: 0.60 },
+            { label: 'Lavender', add: 0.75 }
+        ];
+
+        const SWEETNESS_LEVELS = ['0%', '25%', '50%', '100%', '125%'];
+        const ICE_LEVELS = ['Regular', 'Light Ice', 'Extra Ice', 'No Ice'];
+        const PICKUP_TIMES = ['ASAP (~10-15m)', 'In 30 mins', 'In 1 hour'];
+
+        let currentView = 'portfolio';
+        let activeCategory = 'All';
+        let cart = [];
+        let selectedPickupTime = PICKUP_TIMES[0];
+        let currentDrink = null;
+        let modalState = {
+            size: SIZES[0],
+            milk: MILKS[0],
+            syrup: SYRUPS[0],
+            sweetness: '100%',
+            ice: 'Regular',
+            qty: 1
+        };
+
+        const TAX_RATE = 0.085;
+
+        // ==================== VIEW SWITCHER ====================
+        function switchView(view) {
+            currentView = view;
+            const portfolioView = document.getElementById('portfolio-view');
+            const demoView = document.getElementById('demo-view');
+            const portfolioNav = document.getElementById('portfolio-nav');
+            const mobilePortfolioNav = document.getElementById('mobile-portfolio-nav');
+            const btnPortfolio = document.getElementById('btn-mode-portfolio');
+            const btnDemo = document.getElementById('btn-mode-demo');
+
+            if (view === 'demo') {
+                portfolioView.classList.add('hidden');
+                demoView.classList.remove('hidden');
+                portfolioNav.classList.add('md:hidden');
+                if (mobilePortfolioNav) mobilePortfolioNav.classList.add('hidden');
+                btnDemo.className = 'px-3 py-1.5 rounded-full bg-ink text-paper transition-all';
+                btnPortfolio.className = 'px-3 py-1.5 rounded-full text-muted hover:text-ink transition-all';
+                mountDemoInto('demo-menu-host');
+            } else {
+                demoView.classList.add('hidden');
+                portfolioView.classList.remove('hidden');
+                portfolioNav.classList.remove('md:hidden');
+                if (mobilePortfolioNav) mobilePortfolioNav.classList.remove('hidden');
+                btnPortfolio.className = 'px-3 py-1.5 rounded-full bg-ink text-paper transition-all';
+                btnDemo.className = 'px-3 py-1.5 rounded-full text-muted hover:text-ink transition-all';
+                mountDemoInto('embedded-demo-host');
+                initScrollAnimations();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (window.setupScrollMotion) setTimeout(window.setupScrollMotion, 80);
+        }
+
+        function mountDemoInto(targetId) {
+            const target = document.getElementById(targetId);
+            if (!target) return;
+
+            // Move the active menu container so tabs & grid IDs always stay unique
+            const menuSection = document.getElementById('menu-section-container');
+            if (menuSection && menuSection.parentElement !== target) {
+                target.appendChild(menuSection);
+            }
+            renderTabs();
+            renderMenu();
+        }
+
+        // ==================== RENDER MENU & TABS ====================
+        function ensureMenuContainer() {
+            if (document.getElementById('menu-section-container')) return;
+            const host = document.getElementById('embedded-demo-host');
+            if (!host) return;
+            host.innerHTML = `
+                <div id="menu-section-container" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 text-[#2C1E16]">
+                    <div class="menu-heading-row flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-widest text-[#2C1E16]/50 mb-1.5">Handcrafted Daily</p>
+                            <h3 class="font-serif text-2xl sm:text-3xl font-semibold tracking-tight">The Menu</h3>
+                        </div>
+                        <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist"></div>
+                    </div>
+                    <section id="cinematic-showcase" aria-label="Featured drink showcase">
+                        <div class="showcase-visual"><img id="showcase-image" src="" alt="Featured drink" fetchpriority="high"><span class="showcase-image-index" id="showcase-image-index">01 — SIGNATURE SERIES</span></div>
+                        <div class="showcase-copy">
+                            <p class="showcase-kicker" id="showcase-kicker">Velvet & Roast · Signature Selection</p>
+                            <h4 class="showcase-name" id="showcase-name">A little moment of calm.</h4>
+                            <p class="showcase-notes" id="showcase-notes"></p>
+                            <p class="showcase-price" id="showcase-price"></p>
+                            <div class="showcase-actions"><button id="showcase-customize" class="showcase-customize" type="button">Customize drink</button><button id="showcase-add" class="showcase-add" type="button">Add to order</button></div>
+                            <div class="showcase-nav"><button class="showcase-arrow" id="showcase-prev" type="button" aria-label="Previous drink">←</button><span class="showcase-counter" id="showcase-counter">01 / 08</span><button class="showcase-arrow" id="showcase-next" type="button" aria-label="Next drink">→</button></div><div class="showcase-scroll-cue">Scroll to discover the next pour</div>
+                        </div>
+                    </section>
+                    <div id="cinematic-thumbnails" aria-label="Choose a drink"></div>
+                    <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" aria-label="Menu items"></div>
+                    <div id="menu-carousel-hint" aria-hidden="true">
+                        <span class="carousel-label">Swipe to explore</span>
+                        <div class="carousel-track"><div id="menu-carousel-progress"></div></div>
+                        <span class="carousel-count" id="menu-carousel-count">01 / 08</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTabs() {
+            ensureMenuContainer();
+            const container = document.getElementById('category-tabs');
+            if (!container) return;
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = cat === activeCategory;
+                return `
+                    <button
+                        onclick="setCategory('${cat}')"
+                        class="whitespace-nowrap px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all border ${
+                            isActive
+                                ? 'bg-[#2C1E16] text-[#FAF9F6] border-[#2C1E16] shadow-sm'
+                                : 'bg-[#FAF9F6] text-[#2C1E16]/75 border-[#E8E2D9] hover:border-[#2C1E16]/40 hover:text-[#2C1E16]'
+                        }"
+                     type="button">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setCategory(cat) {
+            activeCategory = cat;
+            renderTabs();
+            renderMenu(true);
+        }
+
+        function renderMenu(animateSwitch = false) {
+            ensureMenuContainer();
+            const grid = document.getElementById('menu-grid');
+            if (!grid) return;
+
+            if (animateSwitch) {
+                grid.classList.remove('menu-grid-animate');
+                void grid.offsetWidth;
+                grid.classList.add('menu-grid-animate');
+            }
+
+            const filtered = activeCategory === 'All'
+                ? MENU_ITEMS
+                : MENU_ITEMS.filter(item => item.category === activeCategory);
+            renderCinematicShowcase(filtered);
+
+            grid.innerHTML = filtered.map(item => `
+                <article class="group drink-scroll-card bg-[#FAF9F6] rounded-3xl border border-[#E8E2D9] overflow-hidden flex flex-col hover:shadow-md interactive-tilt">
+                    <div class="relative aspect-[4/3] bg-[#F2EFEA] overflow-hidden">
+                        <img
+                            src="${item.img}"
+                            alt="${item.name}"
+                            onerror="this.src='https://placehold.co/600x450/E8E2D9/2C1E16?text=${encodeURIComponent(item.name)}'"
+                            loading="lazy" decoding="async" class="drink-photo w-full h-full object-cover object-center group-hover:scale-105"
+                         loading="lazy" decoding="async">
+                        <span class="absolute top-3 left-3 text-[10px] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full backdrop-blur-md ${
+                            item.isMatcha
+                                ? 'bg-[#5D7356]/90 text-[#FAF9F6]'
+                                : 'bg-[#FAF9F6]/90 text-[#2C1E16]'
+                        }">
+                            ${item.isIced ? 'Iced' : 'Hot'}
+                        </span>
+                        <span class="absolute top-3 right-3 text-[10px] font-medium px-2.5 py-1 rounded-full bg-[#2C1E16]/75 text-[#FAF9F6] backdrop-blur-sm">
+                            ${item.isMatcha ? 'Barista Pick' : 'Crafted'}
+                        </span>
+                    </div>
+
+                    <div class="p-5 flex flex-col flex-1">
+                        <div class="flex items-start justify-between gap-2 mb-1.5">
+                            <h4 class="font-serif text-lg font-semibold leading-snug text-[#2C1E16]">${item.name}</h4>
+                            <span class="text-sm font-semibold text-[#2C1E16] shrink-0">$${item.price.toFixed(2)}</span>
+                        </div>
+                        <p class="text-xs text-[#2C1E16]/65 leading-relaxed mb-5 flex-1">${item.notes}</p>
+                        <div class="grid grid-cols-5 gap-2">
+                            <button
+                                onclick="openCustomizer('${item.id}')"
+                                class="col-span-3 py-2.5 px-3 rounded-full text-xs font-semibold tracking-wide transition-colors border ${
+                                    item.isMatcha
+                                        ? 'bg-[#E9EFE7]/80 text-[#5D7356] border-[#5D7356]/30 hover:bg-[#5D7356] hover:text-[#FAF9F6]'
+                                        : 'bg-[#F2EFEA] text-[#2C1E16] border-[#E8E2D9] hover:bg-[#2C1E16] hover:text-[#FAF9F6] hover:border-[#2C1E16]'
+                                }"
+                             type="button">
+                                Customize
+                            </button>
+                            <button
+                                onclick="quickAddDrink('${item.id}')"
+                                title="Quick add default recipe to order bag"
+                                class="col-span-2 py-2.5 px-3 rounded-full text-xs font-semibold tracking-wide bg-[#FAF9F6] hover:bg-[#2C1E16] text-[#2C1E16] hover:text-[#FAF9F6] border border-[#E8E2D9] hover:border-[#2C1E16] transition-colors"
+                             type="button">
+                                + Quick Add
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+
+            // Native mobile swipe carousel progress (desktop remains a responsive grid).
+            const updateMenuCarousel = () => {
+                const isMobile = window.matchMedia('(max-width: 640px)').matches;
+                const maxScroll = Math.max(1, grid.scrollWidth - grid.clientWidth);
+                const progress = isMobile ? Math.min(100, Math.max(0, (grid.scrollLeft / maxScroll) * 100)) : 0;
+                const progressEl = document.getElementById('menu-carousel-progress');
+                const countEl = document.getElementById('menu-carousel-count');
+                if (progressEl) progressEl.style.width = `${progress}%`;
+                if (countEl) {
+                    const cards = [...grid.querySelectorAll('.drink-scroll-card')];
+                    const center = grid.scrollLeft + grid.clientWidth / 2;
+                    let active = 0, best = Infinity;
+                    cards.forEach((card, index) => {
+                        const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+                        const distance = Math.abs(cardCenter - center);
+                        if (distance < best) { best = distance; active = index; }
+                    });
+                    countEl.textContent = `${String(active + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`;
+                }
+            };
+            if (grid._menuCarouselHandler) grid.removeEventListener('scroll', grid._menuCarouselHandler);
+            grid._menuCarouselHandler = () => requestAnimationFrame(updateMenuCarousel);
+            grid.addEventListener('scroll', grid._menuCarouselHandler, { passive: true });
+            requestAnimationFrame(updateMenuCarousel);
+
+            // Re-evaluate scroll zoom focus after rendering drink cards
+            requestAnimationFrame(updateScrollDrinkZoom);
+            if(window.ScrollTrigger) requestAnimationFrame(()=>{ScrollTrigger.refresh();});
+        }
+
+        // Cinematic product stage: tap, swipe, or use arrow keys to move between drinks.
+        let cinematicItems = [];
+        let cinematicIndex = 0;
+        function renderCinematicShowcase(items) {
+            const stage = document.getElementById('cinematic-showcase');
+            if (!stage || !items?.length) return;
+            cinematicItems = items;
+            cinematicIndex = Math.min(cinematicIndex, items.length - 1);
+            const thumbs = document.getElementById('cinematic-thumbnails');
+            if (thumbs) thumbs.innerHTML = items.map((item,i)=>`<button type="button" class="${i===cinematicIndex?'active':''}" data-showcase-index="${i}" aria-label="Show ${item.name}"><img src="${item.img}" alt="" loading="lazy"></button>`).join('');
+            showCinematicDrink(cinematicIndex, false);
+            if (!stage.dataset.bound) {
+                document.getElementById('showcase-prev')?.addEventListener('click',()=>stepCinematic(-1));
+                document.getElementById('showcase-next')?.addEventListener('click',()=>stepCinematic(1));
+                document.getElementById('showcase-add')?.addEventListener('click',()=>{const item=cinematicItems[cinematicIndex];if(item)quickAddDrink(item.id);});
+                document.getElementById('showcase-customize')?.addEventListener('click',()=>{const item=cinematicItems[cinematicIndex];if(item)openCustomizer(item.id);});
+                thumbs?.addEventListener('click',e=>{const b=e.target.closest('[data-showcase-index]');if(b)showCinematicDrink(Number(b.dataset.showcaseIndex),true);});
+                let startX=0,startY=0;
+                stage.addEventListener('touchstart',e=>{startX=e.touches[0].clientX;startY=e.touches[0].clientY;},{passive:true});
+                stage.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;const dy=e.changedTouches[0].clientY-startY;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.25)stepCinematic(dx<0?1:-1);},{passive:true});
+                stage.dataset.bound='true';
+            }
+        }
+        function showCinematicDrink(index, animate=true) {
+            if (!cinematicItems.length) return;
+            cinematicIndex=(index+cinematicItems.length)%cinematicItems.length;
+            const item=cinematicItems[cinematicIndex];
+            const img=document.getElementById('showcase-image');
+            const name=document.getElementById('showcase-name');
+            const notes=document.getElementById('showcase-notes');
+            const price=document.getElementById('showcase-price');
+            const counter=document.getElementById('showcase-counter');
+            const update=()=>{if(img){img.src=item.img;img.alt=item.name;img.style.transform='scale(1.045)';}if(name)name.textContent=item.name;if(notes)notes.textContent=item.notes;if(price)price.textContent=`$${item.price.toFixed(2)}`;if(counter)counter.textContent=`${String(cinematicIndex+1).padStart(2,'0')} / ${String(cinematicItems.length).padStart(2,'0')}`;const imageIndex=document.getElementById('showcase-image-index');if(imageIndex)imageIndex.textContent=`${String(cinematicIndex+1).padStart(2,'0')} — SIGNATURE SERIES`;document.querySelectorAll('#cinematic-thumbnails button').forEach((b,i)=>b.classList.toggle('active',i===cinematicIndex));};
+            if(animate&&window.gsap&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){gsap.to([img,name,notes,price],{autoAlpha:0,y:10,duration:.18,stagger:.025,onComplete:()=>{update();gsap.fromTo([name,notes,price],{autoAlpha:0,y:14},{autoAlpha:1,y:0,duration:.48,stagger:.06,ease:'power3.out'});gsap.fromTo(img,{scale:1.08,autoAlpha:.7},{scale:1,autoAlpha:1,duration:.8,ease:'power2.out'});}});}else update();
+            document.querySelector(`#cinematic-thumbnails button[data-showcase-index="${cinematicIndex}"]`)?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
+        }
+        function stepCinematic(direction){showCinematicDrink(cinematicIndex+direction,true);}
+
+        // Instant "+ Quick Add" for guests who want one-tap ordering
+        function quickAddDrink(itemId) {
+            const drink = MENU_ITEMS.find(i => i.id === itemId);
+            if (!drink) return;
+
+            const defaultMilk = drink.id === 'brown-sugar-oat' ? MILKS[2] : MILKS[0];
+            const unitPrice = drink.price + defaultMilk.add;
+
+            cart.push({
+                cartId: Date.now() + Math.random().toString(16).slice(2),
+                name: drink.name,
+                isIced: drink.isIced,
+                size: SIZES[0].label,
+                milk: defaultMilk.label,
+                syrup: SYRUPS[0].label,
+                sweetness: '100%',
+                ice: drink.isIced ? 'Regular' : null,
+                unitPrice: unitPrice,
+                qty: 1
+            });
+
+            updateCartBadge();
+            showToast(`Quick added ${drink.name}`);
+        }
+
+        // ==================== SCROLL FOCUS ZOOM FOR DRINKS ====================
+        let drinkZoomRaf = null;
+        function updateScrollDrinkZoom() {
+            const cards = document.querySelectorAll('.drink-scroll-card');
+            if (!cards.length) return;
+
+            const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 800;
+
+            if (prefersReduced) {
+                cards.forEach(card => {
+                    card.classList.remove('is-centered-focus');
+                    card.style.transform = '';
+                });
+                return;
+            }
+
+            cards.forEach(card => {
+                if (card.dataset.hovering === 'true') return;
+
+                const rect = card.getBoundingClientRect();
+                if (rect.bottom < -40 || rect.top > viewportHeight + 40) {
+                    card.classList.remove('is-centered-focus');
+                    card.style.transform = 'scale(0.96) translateY(8px)';
+                    return;
+                }
+
+                // Scroll-driven progress across the viewport (0 at bottom entry -> 1 at top exit)
+                const totalTravel = viewportHeight + rect.height;
+                const progress = Math.min(1, Math.max(0, (viewportHeight - rect.top) / totalTravel));
+                // Bell curve peaking smoothly around 45%-55% of viewport height so drinks zoom in as you scroll to them
+                const bell = Math.exp(-Math.pow((progress - 0.5) / 0.28, 2));
+
+                const scale = 0.965 + bell * 0.065; // 0.965 -> 1.03 zoom on scroll
+                const liftY = (0.5 - progress) * 18;  // smooth vertical scroll-driven offset
+
+                card.style.transform = `scale(${scale.toFixed(3)}) translateY(${liftY.toFixed(1)}px)`;
+                card.classList.toggle('is-centered-focus', bell > 0.62);
+            });
+
+            // Subtle scroll-driven parallax zoom on the demo hero image
+            const heroImg = document.getElementById('demo-hero-img');
+            const heroFrame = document.getElementById('demo-hero-frame');
+            if (heroImg && heroFrame) {
+                const hRect = heroFrame.getBoundingClientRect();
+                if (hRect.bottom > 0 && hRect.top < viewportHeight) {
+                    const hRatio = Math.min(1, Math.max(0, 1 - hRect.bottom / (viewportHeight + hRect.height)));
+                    const heroScale = (1 + hRatio * 0.08).toFixed(3);
+                    const heroShiftY = ((hRatio - 0.5) * 14).toFixed(1);
+                    heroImg.style.transform = `scale(${heroScale}) translateY(${heroShiftY}px)`;
+                }
+            }
+        }
+
+        function initDrinkScrollZoom() {
+            const onScrollOrResize = () => {
+                if (drinkZoomRaf) return;
+                drinkZoomRaf = requestAnimationFrame(() => {
+                    updateScrollDrinkZoom();
+                    drinkZoomRaf = null;
+                });
+            };
+
+            window.addEventListener('scroll', onScrollOrResize, { passive: true });
+            window.addEventListener('resize', onScrollOrResize, { passive: true });
+            updateScrollDrinkZoom();
+        }
+
+        // ==================== SUBTLE POINTER TILT INTERACTION ====================
+        function initCardTilt() {
+            const supportsFinePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+            const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!supportsFinePointer || prefersReduced) return;
+
+            document.addEventListener('mousemove', (e) => {
+                const card = e.target.closest('.interactive-tilt');
+                if (!card) return;
+                const rect = card.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+
+                card.dataset.hovering = 'true';
+                const normX = (e.clientX - rect.left) / rect.width - 0.5;
+                const normY = (e.clientY - rect.top) / rect.height - 0.5;
+                const rotateY = normX * 4;
+                const rotateX = -normY * 4;
+
+                card.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale(1.03) translateY(-4px)`;
+            }, { passive: true });
+
+            document.addEventListener('mouseleave', (e) => {
+                const card = e.target && e.target.closest ? e.target.closest('.interactive-tilt') : null;
+                if (card) {
+                    card.dataset.hovering = 'false';
+                    card.style.transform = '';
+                    updateScrollDrinkZoom();
+                }
+            }, true);
+
+            document.addEventListener('mouseout', (e) => {
+                const card = e.target && e.target.closest ? e.target.closest('.interactive-tilt') : null;
+                if (card && (!e.relatedTarget || !card.contains(e.relatedTarget))) {
+                    card.dataset.hovering = 'false';
+                    card.style.transform = '';
+                    updateScrollDrinkZoom();
+                }
+            }, true);
+        }
+
+        function selectPackageAndScroll(packageValue) {
+            const selectEl = document.getElementById('inq-package');
+            if (selectEl) {
+                const hasOption = Array.from(selectEl.options).some(opt => opt.value === packageValue);
+                if (hasOption) {
+                    selectEl.value = packageValue;
+                }
+            }
+            const inquirySection = document.getElementById('inquiry');
+            if (inquirySection) {
+                inquirySection.scrollIntoView({ behavior: 'smooth' });
+            }
+            showToast(`Selected ${packageValue}`);
+        }
+
+        // ==================== SCROLL REVEAL & TOAST ====================
+        function initScrollAnimations() {
+            const items = document.querySelectorAll('.reveal-item');
+            if (!items.length) return;
+
+            const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (prefersReduced || !('IntersectionObserver' in window)) {
+                items.forEach(el => {
+                    el.classList.remove('will-reveal');
+                    el.classList.add('is-visible');
+                });
+                return;
+            }
+
+            items.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight * 0.95) {
+                    el.classList.add('is-visible');
+                } else {
+                    el.classList.add('will-reveal');
+                }
+            });
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.remove('will-reveal');
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.05, rootMargin: '0px 0px -20px 0px' });
+
+            items.forEach(el => {
+                if (!el.classList.contains('is-visible')) {
+                    observer.observe(el);
+                }
+            });
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const label = document.getElementById('toast-text');
+            if (!toast || !label) return;
+            label.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2200);
+        }
+
+        // ==================== CUSTOMIZER & BAG HELPERS ====================
+        function openCustomizer(itemId) {
+            currentDrink = MENU_ITEMS.find(i => i.id === itemId);
+            if (!currentDrink) return;
+
+            modalState = {
+                size: SIZES[0],
+                milk: currentDrink.id === 'brown-sugar-oat' ? MILKS[2] : MILKS[0],
+                syrup: SYRUPS[0],
+                sweetness: '100%',
+                ice: 'Regular',
+                qty: 1
+            };
+
+            document.getElementById('modal-drink-img').src = currentDrink.img;
+            document.getElementById('modal-drink-img').alt = currentDrink.name;
+            document.getElementById('modal-drink-name').textContent = currentDrink.name;
+            document.getElementById('modal-drink-notes').textContent = currentDrink.notes;
+            document.getElementById('modal-drink-badge').textContent = currentDrink.category;
+            document.getElementById('ice-section').classList.toggle('hidden', !currentDrink.isIced);
+
+            renderModalOptions();
+            updateModalPrice();
+
+            const modal = document.getElementById('customizer-modal');
+            const backdrop = document.getElementById('customizer-backdrop');
+            const panel = document.getElementById('customizer-panel');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            focusDialog(modal);
+            document.body.classList.add('overflow-hidden');
+
+            requestAnimationFrame(() => {
+                backdrop.classList.remove('opacity-0');
+                panel.classList.remove('translate-y-8', 'opacity-0');
+            });
+        }
+
+        function closeCustomizer() {
+            const modal = document.getElementById('customizer-modal');
+            const backdrop = document.getElementById('customizer-backdrop');
+            const panel = document.getElementById('customizer-panel');
+
+            backdrop.classList.add('opacity-0');
+            panel.classList.add('translate-y-8', 'opacity-0');
+
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.body.classList.remove('overflow-hidden');
+                if (lastDialogTrigger && lastDialogTrigger.focus) lastDialogTrigger.focus();
+            }, 250);
+        }
+
+        function renderModalOptions() {
+            document.getElementById('opt-size').innerHTML = SIZES.map((s, idx) => {
+                const active = modalState.size.label === s.label;
+                return `<button type="button" onclick="selectSize(${idx})" class="p-2.5 rounded-xl border text-center transition-all ${active ? 'border-[#2C1E16] bg-[#2C1E16] text-[#FAF9F6]' : 'border-[#E8E2D9] bg-white/70 text-[#2C1E16] hover:border-[#2C1E16]/40'}"><span class="block text-xs font-semibold">${s.label}</span><span class="block text-[10px] ${active ? 'text-[#FAF9F6]/80' : 'text-[#2C1E16]/50'} mt-0.5">${s.add > 0 ? '+$' + s.add.toFixed(2) : 'Base'}</span></button>`;
+            }).join('');
+
+            document.getElementById('opt-milk').innerHTML = MILKS.map((m, idx) => {
+                const active = modalState.milk.label === m.label;
+                return `<button type="button" onclick="selectMilk(${idx})" class="px-3 py-2 rounded-xl border text-left transition-all ${active ? 'border-[#2C1E16] bg-[#2C1E16] text-[#FAF9F6]' : 'border-[#E8E2D9] bg-white/70 text-[#2C1E16] hover:border-[#2C1E16]/40'}"><span class="block text-xs font-medium">${m.label}</span><span class="block text-[10px] ${active ? 'text-[#FAF9F6]/80' : 'text-[#2C1E16]/50'}">${m.add > 0 ? '+$' + m.add.toFixed(2) : 'Included'}</span></button>`;
+            }).join('');
+
+            document.getElementById('opt-syrup').innerHTML = SYRUPS.map((sy, idx) => {
+                const active = modalState.syrup.label === sy.label;
+                return `<button type="button" onclick="selectSyrup(${idx})" class="px-3 py-2 rounded-xl border text-left transition-all ${active ? 'border-[#2C1E16] bg-[#2C1E16] text-[#FAF9F6]' : 'border-[#E8E2D9] bg-white/70 text-[#2C1E16] hover:border-[#2C1E16]/40'}"><span class="block text-xs font-medium">${sy.label}</span><span class="block text-[10px] ${active ? 'text-[#FAF9F6]/80' : 'text-[#2C1E16]/50'}">${sy.add > 0 ? '+$' + sy.add.toFixed(2) : 'Free'}</span></button>`;
+            }).join('');
+
+            document.getElementById('opt-sweetness').innerHTML = SWEETNESS_LEVELS.map(sw => {
+                const active = modalState.sweetness === sw;
+                return `<button type="button" onclick="selectSweetness('${sw}')" class="py-2 rounded-xl border text-xs font-medium transition-all ${active ? 'border-[#2C1E16] bg-[#2C1E16] text-[#FAF9F6]' : 'border-[#E8E2D9] bg-white/70 text-[#2C1E16] hover:border-[#2C1E16]/40'}">${sw}</button>`;
+            }).join('');
+
+            document.getElementById('opt-ice').innerHTML = ICE_LEVELS.map(ic => {
+                const active = modalState.ice === ic;
+                return `<button type="button" onclick="selectIce('${ic}')" class="py-2 px-1 rounded-xl border text-[11px] font-medium transition-all ${active ? 'border-[#2C1E16] bg-[#2C1E16] text-[#FAF9F6]' : 'border-[#E8E2D9] bg-white/70 text-[#2C1E16] hover:border-[#2C1E16]/40'}">${ic}</button>`;
+            }).join('');
+
+            document.getElementById('modal-qty').textContent = modalState.qty;
+        }
+
+        function selectSize(idx) { modalState.size = SIZES[idx]; renderModalOptions(); updateModalPrice(); }
+        function selectMilk(idx) { modalState.milk = MILKS[idx]; renderModalOptions(); updateModalPrice(); }
+        function selectSyrup(idx) { modalState.syrup = SYRUPS[idx]; renderModalOptions(); updateModalPrice(); }
+        function selectSweetness(sw) { modalState.sweetness = sw; renderModalOptions(); }
+        function selectIce(ic) { modalState.ice = ic; renderModalOptions(); }
+
+        function changeModalQty(delta) {
+            modalState.qty = Math.max(1, modalState.qty + delta);
+            document.getElementById('modal-qty').textContent = modalState.qty;
+            updateModalPrice();
+        }
+
+        function getModalUnitPrice() {
+            return currentDrink.price + modalState.size.add + modalState.milk.add + modalState.syrup.add;
+        }
+
+        function updateModalPrice() {
+            document.getElementById('modal-total-price').textContent = '$' + (getModalUnitPrice() * modalState.qty).toFixed(2);
+        }
+
+        function addToCartFromModal() {
+            cart.push({
+                cartId: Date.now() + Math.random().toString(16).slice(2),
+                name: currentDrink.name,
+                isIced: currentDrink.isIced,
+                size: modalState.size.label,
+                milk: modalState.milk.label,
+                syrup: modalState.syrup.label,
+                sweetness: modalState.sweetness,
+                ice: currentDrink.isIced ? modalState.ice : null,
+                unitPrice: getModalUnitPrice(),
+                qty: modalState.qty
+            });
+            updateCartBadge();
+            closeCustomizer();
+            showToast(`Added ${currentDrink.name}`);
+        }
+
+        function updateCartBadge() {
+            const count = cart.reduce((sum, item) => sum + item.qty, 0);
+            const badge = document.getElementById('cart-badge');
+            if (!badge) return;
+            badge.textContent = count;
+            badge.classList.add('scale-125');
+            setTimeout(() => badge.classList.remove('scale-125'), 200);
+        }
+
+        function openCart() {
+            document.getElementById('cart-content-view').classList.remove('hidden');
+            document.getElementById('cart-content-view').classList.add('flex');
+            document.getElementById('cart-confirmation-view').classList.add('hidden');
+            document.getElementById('cart-confirmation-view').classList.remove('flex');
+            renderCart();
+
+            const drawer = document.getElementById('cart-drawer');
+            const backdrop = document.getElementById('cart-backdrop');
+            const panel = document.getElementById('cart-panel');
+            drawer.classList.remove('hidden');
+            focusDialog(drawer);
+            document.body.classList.add('overflow-hidden');
+
+            requestAnimationFrame(() => {
+                backdrop.classList.remove('opacity-0');
+                panel.classList.remove('translate-x-full');
+            });
+        }
+
+        function closeCart() {
+            const drawer = document.getElementById('cart-drawer');
+            const backdrop = document.getElementById('cart-backdrop');
+            const panel = document.getElementById('cart-panel');
+
+            backdrop.classList.add('opacity-0');
+            panel.classList.add('translate-x-full');
+
+            setTimeout(() => {
+                drawer.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+                if (lastDialogTrigger && lastDialogTrigger.focus) lastDialogTrigger.focus();
+            }, 300);
+        }
+
+        function renderPickupTimes() {
+            document.getElementById('pickup-time-options').innerHTML = PICKUP_TIMES.map(time => {
+                const active = selectedPickupTime === time;
+                return `<button type="button" onclick="setPickupTime('${time}')" class="py-2 px-1 rounded-xl border font-medium transition-all ${active ? 'bg-[#2C1E16] text-[#FAF9F6] border-[#2C1E16]' : 'bg-[#FAF9F6] text-[#2C1E16]/80 border-[#E8E2D9] hover:border-[#2C1E16]/40'}">${time}</button>`;
+            }).join('');
+        }
+
+        function setPickupTime(time) {
+            selectedPickupTime = time;
+            document.getElementById('cart-subtitle').textContent = `Pickup • ${time}`;
+            renderPickupTimes();
+        }
+
+        function renderCart() {
+            const list = document.getElementById('cart-items-list');
+            const footer = document.getElementById('cart-footer');
+            renderPickupTimes();
+
+            if (cart.length === 0) {
+                list.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center py-12 space-y-3"><p class="font-serif text-lg text-[#2C1E16]">Your bag is empty</p><p class="text-xs text-[#2C1E16]/60 max-w-[200px]">Explore the menu or tap Quick Add on any drink.</p><button type="button" onclick="closeCart()" class="mt-2 px-5 py-2 rounded-full bg-[#F2EFEA] hover:bg-[#E8E2D9] text-xs font-semibold text-[#2C1E16] transition-colors">Browse Menu</button></div>`;
+                footer.classList.add('hidden');
+                return;
+            }
+
+            footer.classList.remove('hidden');
+            list.innerHTML = cart.map(item => {
+                const details = [item.size, item.milk, item.syrup !== 'None' ? item.syrup + ' Syrup' : null, item.sweetness + ' Sweet', item.ice].filter(Boolean).join(' • ');
+                return `<div class="bg-white/80 rounded-2xl border border-[#E8E2D9] p-4 flex flex-col gap-3"><div class="flex items-start justify-between gap-2"><div><h4 class="font-serif text-base font-semibold text-[#2C1E16]">${item.name}</h4><p class="text-[11px] text-[#2C1E16]/60 mt-0.5 leading-relaxed">${details}</p></div><span class="text-sm font-semibold text-[#2C1E16]">$${(item.unitPrice * item.qty).toFixed(2)}</span></div><div class="flex items-center justify-between pt-2 border-t border-[#E8E2D9]/60"><div class="inline-flex items-center border border-[#E8E2D9] rounded-full bg-[#F2EFEA]/60"><button type="button" onclick="updateCartItemQty('${item.cartId}', -1)" class="w-7 h-7 rounded-full hover:bg-[#E8E2D9] text-[#2C1E16] text-sm flex items-center justify-center">&minus;</button><span class="w-6 text-center text-xs font-semibold">${item.qty}</span><button type="button" onclick="updateCartItemQty('${item.cartId}', 1)" class="w-7 h-7 rounded-full hover:bg-[#E8E2D9] text-[#2C1E16] text-sm flex items-center justify-center">+</button></div><button type="button" onclick="removeCartItem('${item.cartId}')" class="text-xs text-[#2C1E16]/50 hover:text-red-700 transition-colors">Remove</button></div></div>`;
+            }).join('');
+
+            const subtotal = cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
+            const tax = subtotal * TAX_RATE;
+            document.getElementById('cart-subtotal').textContent = '$' + subtotal.toFixed(2);
+            document.getElementById('cart-tax').textContent = '$' + tax.toFixed(2);
+            document.getElementById('cart-total').textContent = '$' + (subtotal + tax).toFixed(2);
+        }
+
+        function updateCartItemQty(cartId, delta) {
+            const item = cart.find(i => i.cartId === cartId);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) cart = cart.filter(i => i.cartId !== cartId);
+            updateCartBadge();
+            renderCart();
+        }
+
+        function removeCartItem(cartId) {
+            cart = cart.filter(i => i.cartId !== cartId);
+            updateCartBadge();
+            renderCart();
+        }
+
+        function placeOrder() {
+            const nameInput = document.getElementById('customer-name');
+            const nameError = document.getElementById('name-error');
+            const customerName = nameInput.value.trim();
+
+            if (!customerName) {
+                nameError.classList.remove('hidden');
+                nameInput.focus();
+                return;
+            }
+            nameError.classList.add('hidden');
+
+            const subtotal = cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
+            const total = subtotal * (1 + TAX_RATE);
+            const orderNum = 'DEMO-' + Math.floor(100 + Math.random() * 899);
+
+            document.getElementById('conf-order-number').textContent = orderNum;
+            document.getElementById('conf-name').textContent = customerName;
+            document.getElementById('conf-time').textContent = selectedPickupTime;
+            document.getElementById('conf-total').textContent = '$' + total.toFixed(2);
+            document.getElementById('conf-message').textContent = `Preview only for ${customerName}. No order was sent and no pickup has been scheduled.`;
+
+            document.getElementById('cart-content-view').classList.add('hidden');
+            document.getElementById('cart-content-view').classList.remove('flex');
+            document.getElementById('cart-confirmation-view').classList.remove('hidden');
+            document.getElementById('cart-confirmation-view').classList.add('flex');
+
+            cart = [];
+            updateCartBadge();
+            nameInput.value = '';
+        }
+
+        function startNewOrder() {
+            closeCart();
+        }
+
+        async function submitInquiry(event) {
+            event.preventDefault();
+            const form = event.target;
+            const errorEl = document.getElementById('inquiry-error');
+            const submitBtn = document.getElementById('inquiry-submit-btn');
+            const submitLabel = document.getElementById('inquiry-submit-label');
+            const confirmationEl = document.getElementById('inquiry-confirmation');
+
+            if (errorEl) {
+                errorEl.classList.add('hidden');
+                errorEl.textContent = '';
+            }
+            if (form.elements.botcheck && form.elements.botcheck.value) return;
+
+            if (submitBtn) submitBtn.disabled = true;
+            if (submitLabel) submitLabel.textContent = 'Sending...';
+
+            try {
+                const formData = new FormData(form);
+                const payload = Object.fromEntries(formData.entries());
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 15000);
+                const response = await fetch(form.action || 'https://api.web3forms.com/submit', {
+                    method: 'POST',
+                    signal: controller.signal,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                clearTimeout(timeoutId);
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    const nameVal = (payload.name || '').trim() || 'there';
+                    const phoneVal = (payload.phone || '').trim();
+                    const pkgVal = (payload.package || '').trim();
+
+                    form.classList.add('hidden');
+                    if (confirmationEl) {
+                        confirmationEl.classList.remove('hidden');
+                        document.getElementById('inq-conf-title').textContent = `Thank you, ${nameVal}.`;
+                        document.getElementById('inq-conf-body').textContent =
+                            `Your inquiry for ${pkgVal} has been received. If you included a phone number (${phoneVal || 'none provided'}), you can follow up directly.`;
+                    }
+                } else {
+                    throw new Error(result.message || 'Unable to send inquiry right now.');
+                }
+            } catch (err) {
+                if (errorEl) {
+                    errorEl.textContent = err.name === 'AbortError' ? 'The request timed out. Please check your connection and try again.' : (err.message || 'Network error while sending inquiry.');
+                    errorEl.classList.remove('hidden');
+                }
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+                if (submitLabel) submitLabel.textContent = 'Send Inquiry';
+            }
+        }
+
+        function resetInquiryForm() {
+            const form = document.getElementById('inquiry-form');
+            const confirmationEl = document.getElementById('inquiry-confirmation');
+            if (form) {
+                form.reset();
+                form.classList.remove('hidden');
+            }
+            if (confirmationEl) {
+                confirmationEl.classList.add('hidden');
+            }
+        }
+
+
+        // Accessibility: keep keyboard focus inside open dialogs and restore it on close.
+        let lastDialogTrigger = null;
+        function focusDialog(dialog) {
+            if (!dialog) return;
+            lastDialogTrigger = document.activeElement;
+            const first = dialog.querySelector('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
+            if (first) setTimeout(() => first.focus(), 60);
+        }
+        document.addEventListener('keydown', (event) => {
+            const openDialog = [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].find(el => !el.classList.contains('hidden'));
+            if (!openDialog) return;
+            if (event.key === 'Escape') {
+                if (openDialog.id === 'cart-drawer') closeCart();
+                else if (openDialog.id === 'customizer-modal') closeCustomizer();
+                return;
+            }
+            if (event.key === 'Tab') {
+                const focusable = [...openDialog.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(el => el.offsetParent !== null);
+                if (!focusable.length) return;
+                const first = focusable[0], last = focusable[focusable.length - 1];
+                if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+                else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+            }
+        });
+
+        // Initial Mount
+        mountDemoInto('embedded-demo-host');
+        initScrollAnimations();
+        initDrinkScrollZoom();
+        initCardTilt();
+    </script>
+
+    <!-- GSAP core + ScrollTrigger: progressive enhancement, native scrolling preserved -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/ScrollTrigger.min.js"></script>
+    <script>
+    (() => {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced || !window.gsap) return;
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.defaults({ease:'power3.out', duration:1});
+
+      function animatePortfolio(){
+        const hero = document.querySelector('#portfolio-view > section:first-child');
+        if (!hero || hero.classList.contains('gsap-ready')) return;
+        hero.classList.add('gsap-ready');
+        const copy = hero.querySelector('.max-w-3xl');
+        const eyebrow = copy?.querySelector('p:first-child');
+        const title = copy?.querySelector('h1');
+        const body = copy?.querySelector('p:nth-of-type(2)');
+        const actions = copy?.querySelector('.pt-2');
+        const tl = gsap.timeline({defaults:{ease:'power4.out'}});
+        tl.fromTo(eyebrow,{y:18,autoAlpha:0},{y:0,autoAlpha:1,duration:.8})
+          .fromTo(title,{y:75,autoAlpha:0,rotateX:-8,transformOrigin:'50% 100%'},{y:0,autoAlpha:1,rotateX:0,duration:1.15},'-=.48')
+          .fromTo(body,{y:25,autoAlpha:0},{y:0,autoAlpha:1,duration:.8},'-=.62')
+          .fromTo(actions,{y:20,autoAlpha:0},{y:0,autoAlpha:1,duration:.75},'-=.48');
+      }
+
+      function setupCinematicFilm(){
+        const section=document.querySelector('#cinematic-film');
+        const video=document.querySelector('#cinematic-film-video');
+        if(!section || !video) return;
+        // Triggers are killed on every view switch, so the scroll trigger is rebuilt each time.
+        if(section._createFilmTrigger){ section._createFilmTrigger(); return; }
+        const title=document.querySelector('#cinematic-film-title');
+        const copy=document.querySelector('#cinematic-film-copy');
+        const step=document.querySelector('#cinematic-film-step');
+        const progress=document.querySelector('#cinematic-film-progress');
+        const kicker=document.querySelector('.cinematic-kicker');
+        const scenes=[
+          {title:'A little pause.<br><em class="font-normal">A better ritual.</em>',copy:'Every cup begins long before the first sip.'},
+          {title:'Made with<br><em class="font-normal">intention.</em>',copy:'The sound, the texture, the pour — every detail has its moment.'},
+          {title:'Stay for<br><em class="font-normal">the feeling.</em>',copy:'Find your favourite, take your time, make it yours.'}
+        ];
+        gsap.to(kicker,{y:0,autoAlpha:1,duration:1,delay:.25});
+        const updateScene=(p)=>{
+          const index=Math.min(2,Math.floor(p*3));
+          const scene=scenes[index];
+          if(title.dataset.scene!==String(index)){
+            title.dataset.scene=String(index);
+            gsap.to([title,copy],{y:18,autoAlpha:0,duration:.22,onComplete:()=>{
+              title.innerHTML=scene.title; copy.textContent=scene.copy; step.textContent=`0${index+1} / 03`;
+              gsap.fromTo([title,copy],{y:22,autoAlpha:0},{y:0,autoAlpha:1,duration:.55,stagger:.08,ease:'power3.out'});
+            }});
+          }
+          progress.style.width=`${Math.min(100,p*100)}%`;
+        };
+        const build=()=>{
+          const demoView=document.getElementById('demo-view');
+          if(demoView && demoView.classList.contains('hidden')) return;
+          if(section._filmTrigger){section._filmTrigger.kill();section._filmTrigger=null;}
+          if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches && video.duration && Number.isFinite(video.duration)){
+            section._filmTrigger=ScrollTrigger.create({trigger:section,start:'top top',end:'bottom bottom',scrub:.45,onUpdate:self=>{
+              const p=self.progress;
+              if(video.readyState>=2){const target=Math.max(0,Math.min(video.duration-.05,p*video.duration));if(Math.abs(video.currentTime-target)>.12) video.currentTime=target;}
+              updateScene(p);
+            }});
+          }
+        };
+        section._createFilmTrigger=()=>{ if(video.readyState>=1) build(); };
+        video.addEventListener('loadedmetadata',()=>{build();ScrollTrigger.refresh();},{once:true});
+        if(video.readyState>=1) build();
+        // Keep a beautiful still-image fallback if the remote video is unavailable.
+        video.addEventListener('error',()=>{video.style.display='none';section.classList.add('video-fallback');},{once:true});
+      }
+
+      function setupCinematicMenuJourney(){
+        const stage=document.getElementById('cinematic-showcase');
+        if(!stage || !window.ScrollTrigger || !window.gsap || !cinematicItems?.length) return;
+        // One pinned editorial scene: each scroll chapter introduces the next drink.
+        if(stage._journeyTrigger){stage._journeyTrigger.kill();stage._journeyTrigger=null;}
+        if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if(window.matchMedia('(max-width: 760px)').matches) return; // preserve natural mobile scrolling and swipe
+        const total=Math.max(1,cinematicItems.length);
+        stage._journeyTrigger=ScrollTrigger.create({
+          id:'velvet-drink-journey',trigger:stage,start:'top top+=76',
+          end:()=>`+=${Math.max(1,total-1)*Math.round(window.innerHeight*.5)}`,
+          pin:true,pinSpacing:true,scrub:.35,anticipatePin:1,invalidateOnRefresh:true,
+          onUpdate:self=>{
+            const next=Math.min(total-1,Math.floor(self.progress*total));
+            if(next!==cinematicIndex) showCinematicDrink(next,true);
+          }
+        });
+      }
+
+      function setupScrollMotion(){
+        // Recreate triggers safely after switching between portfolio and demo views.
+        ScrollTrigger.getAll().forEach(t=>t.kill());
+        const portfolio = document.getElementById('portfolio-view');
+        if (portfolio && !portfolio.classList.contains('hidden')) {
+          animatePortfolio();
+          gsap.utils.toArray('#work .reveal-item, #packages .reveal-item, #inquiry .reveal-item').forEach((el,i)=>{
+            gsap.fromTo(el,{y:42,autoAlpha:0},{y:0,autoAlpha:1,duration:.95,delay:(i%3)*.08,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%',once:true}});
+          });
+          gsap.utils.toArray('#work img, #demo-hero-img').forEach(img=>{
+            gsap.fromTo(img,{scale:1.13},{scale:1, duration:1.5,ease:'power2.out',scrollTrigger:{trigger:img,start:'top 90%',once:true}});
+          });
+          gsap.utils.toArray('#packages .rounded-3xl').forEach((card,i)=>{
+            gsap.fromTo(card,{y:35,autoAlpha:0},{y:0,autoAlpha:1,duration:.85,delay:i*.12,scrollTrigger:{trigger:card,start:'top 90%',once:true}});
+          });
+        }
+        const demo = document.getElementById('demo-view');
+        if (demo && !demo.classList.contains('hidden')) {
+          setupCinematicFilm();
+          setupCinematicMenuJourney();
+          gsap.utils.toArray('#demo-view section').forEach(section=>{
+            const heading=section.querySelector('h1,h2');
+            if(heading) gsap.fromTo(heading,{y:28,autoAlpha:0},{y:0,autoAlpha:1,duration:.9,scrollTrigger:{trigger:heading,start:'top 90%',once:true}});
+          });
+          const heroFrame=document.querySelector('#demo-hero-frame');
+          const heroImage=document.querySelector('#demo-hero-img');
+          if(heroFrame && heroImage){
+            gsap.fromTo(heroFrame,{clipPath:'inset(8% 5% 8% 5% round 24px)'},{clipPath:'inset(0% 0% 0% 0% round 24px)',duration:1.25,ease:'power3.out',scrollTrigger:{trigger:heroFrame,start:'top 88%',once:true}});
+            gsap.to(heroImage,{yPercent:7,ease:'none',scrollTrigger:{trigger:heroFrame,start:'top bottom',end:'bottom top',scrub:1}});
+          }
+          const marquee=document.querySelector('#signature-marquee-track');
+          if(marquee){
+            const distance=marquee.scrollWidth/2;
+            gsap.to(marquee,{x:-distance,duration:28,ease:'none',repeat:-1,modifiers:{x:gsap.utils.unitize(x=>parseFloat(x)%distance)}});
+          }
+        }
+        ScrollTrigger.refresh();
+      }
+
+      // Card tilt is handled once, by initCardTilt(), so two effects never fight over one card.
+      // switchView() calls this on every view change, from any button.
+      window.setupScrollMotion = setupScrollMotion;
+      window.addEventListener('load',()=>{setupScrollMotion();setTimeout(()=>ScrollTrigger.refresh(),500);});
+      window.addEventListener('resize',()=>ScrollTrigger.refresh());
+    })();
+    </script>
+
+    <footer class="border-t border-line bg-canvas/70 py-6 px-4 text-center text-xs text-muted">
+        <p>Velvet &amp; Roast is a fictional café designed and built by love-love-web as a portfolio demo. Menu, locations, prices and order flow are illustrative only.</p>
+        <p class="mt-1">No real orders or payments are processed by this demo.</p>
+    </footer>
+
+<script>
+(function(){
+  const toggle=document.getElementById('mobile-menu-toggle');
+  const panel=document.getElementById('mobile-menu-panel');
+  if(!toggle||!panel)return;
+  const close=()=>{panel.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Open navigation menu');};
+  toggle.addEventListener('click',()=>{const opening=panel.hidden;panel.hidden=!opening;toggle.setAttribute('aria-expanded',String(opening));toggle.setAttribute('aria-label',opening?'Close navigation menu':'Open navigation menu');});
+  panel.querySelectorAll('a').forEach(link=>link.addEventListener('click',close));
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')close();});
+  document.addEventListener('click',event=>{if(!panel.hidden&&!panel.contains(event.target)&&!toggle.contains(event.target))close();});
+})();
+</script>
+</body>
+</html>

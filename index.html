@@ -171,7 +171,7 @@
         #cinematic-showcase .showcase-arrow{width:42px;height:42px;border:1px solid rgba(248,244,237,.35);border-radius:50%;display:grid;place-items:center;font-size:18px;transition:background .2s,color .2s;}
         #cinematic-showcase .showcase-arrow:hover{background:#f8f4ed;color:#211811;}
         #cinematic-showcase .showcase-counter{font:13px Georgia,serif;color:rgba(248,244,237,.65);letter-spacing:.1em;min-width:58px;}
-        #cinematic-thumbnails{display:flex;gap:10px;overflow-x:auto;padding:0 0 12px;scrollbar-width:none;}
+        #cinematic-thumbnails{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:0 0 12px;scrollbar-width:none;}
         #cinematic-thumbnails::-webkit-scrollbar{display:none;}
         #cinematic-thumbnails button{flex:0 0 76px;height:76px;overflow:hidden;opacity:.55;border:1px solid transparent;transition:opacity .25s,border-color .25s;}
         #cinematic-thumbnails button.active{opacity:1;border-color:#9b7955;}
@@ -185,7 +185,7 @@
             #category-tabs { padding-left: 1.25rem; padding-right: 1.25rem; margin-right: 0; gap: .55rem; scroll-snap-type: x proximity; }
             #category-tabs button { min-height: 42px; padding: .7rem 1.05rem; font-size: 11px; letter-spacing: .02em; }
             #menu-grid {
-                display: flex !important; gap: 14px !important; overflow-x: auto; overflow-y: visible;
+                display: flex !important; gap: 14px !important; overflow-x: auto; overflow-y: hidden;
                 padding: 8px 20vw 22px 20px; margin: 0; scroll-padding-left: 20px;
                 scroll-snap-type: x mandatory; scroll-behavior: smooth; overscroll-behavior-x: contain;
                 -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; scrollbar-width: none;
@@ -299,7 +299,8 @@
       @media(prefers-reduced-motion:reduce){.gsap-line>span{transform:none!important}*{scroll-behavior:auto!important}}
       /* MOBILE HARDENING: keep the layout polished even when the Tailwind CDN is blocked */
       *,*::before,*::after{box-sizing:border-box}
-      html{width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+      /* Only body hides sideways overflow: setting it on html too makes phones scroll the wrong element and stick */
+      html{width:100%;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
       body{margin:0;width:100%;max-width:100%;overflow-x:hidden;background:#fbfaf7;color:#211711;font-family:Inter,system-ui,-apple-system,sans-serif}
       img,video,svg{max-width:100%}
       button,a{-webkit-tap-highlight-color:transparent}
@@ -392,7 +393,22 @@
       /* Final responsive pass: mobile-only overrides; desktop composition is preserved. */
       .mobile-menu-toggle,.mobile-menu-panel{display:none}
       @media (max-width: 767px){
-        html,body{width:100%;max-width:100%;overflow-x:clip}
+        body{width:100%;max-width:100%}
+        /* iPhone smoothness: every sideways strip scrolls ONLY sideways, so vertical swipes always move the page */
+        #category-tabs,#menu-grid,#cinematic-thumbnails,.no-scrollbar{overflow-y:hidden!important;overscroll-behavior-y:auto}
+        /* Background blur is very costly on iOS Safari while scrolling: replace with solid colours */
+        *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+        header{background:rgba(251,250,247,.98)!important}
+        /* Fewer GPU layers and no endless animations behind the content */
+        .drink-scroll-card,.interactive-tilt,#demo-hero-img,.gsap-line>span{will-change:auto!important}
+        .float-subtle{animation:none!important}
+        /* Phones: no scroll-scrubbed video. The film becomes a still, calm cover with its text. */
+        #cinematic-film{height:auto!important}
+        #cinematic-film .cinematic-film-sticky{position:relative!important;height:auto!important;min-height:560px!important;background:#17110d url('https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=900&q=80') 58% center/cover no-repeat}
+        #cinematic-film-video{display:none!important}
+        #cinematic-film .cinematic-film-sticky>.relative.z-10{min-height:560px}
+        #cinematic-film .cinematic-kicker{opacity:1!important;transform:none!important}
+        #cinematic-film .mt-10 span:last-child{display:none}
         body{font-size:16px}
         img,video,iframe,svg{max-width:100%}
         img,video,iframe{height:auto}
@@ -1019,7 +1035,7 @@
         <!-- Cinematic scroll film: video playback is scrubbed by the visitor's scroll -->
         <section id="cinematic-film" class="relative bg-[#17110d] text-[#FAF9F6]" aria-label="Velvet and Roast cinematic coffee film">
           <div class="cinematic-film-sticky relative h-[100svh] min-h-[620px] overflow-hidden">
-            <video id="cinematic-film-video" class="absolute inset-0 h-full w-full object-cover" muted playsinline preload="metadata" poster="https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=1800&q=85" aria-label="Barista preparing coffee">
+            <video id="cinematic-film-video" class="absolute inset-0 h-full w-full object-cover" muted playsinline preload="none" poster="https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=1800&q=85" aria-label="Barista preparing coffee">
               <source src="https://videos.pexels.com/video-files/4377784/4377784-hd_1920_1080_25fps.mp4" type="video/mp4">
             </video>
             <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/30 to-black/10"></div>
@@ -1421,7 +1437,10 @@
                 initScrollAnimations();
             }
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            // Instant jump: a smooth scroll racing the animation rebuild makes iOS Safari stutter.
+            document.documentElement.style.scrollBehavior = 'auto';
+            window.scrollTo(0, 0);
+            requestAnimationFrame(() => { document.documentElement.style.scrollBehavior = ''; });
             if (window.setupScrollMotion) setTimeout(window.setupScrollMotion, 80);
         }
 
@@ -1667,9 +1686,11 @@
             if (!cards.length) return;
 
             const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const isPhone = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
             const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 800;
 
-            if (prefersReduced) {
+            // Phones use a swipe carousel; per-scroll zoom work there only costs smoothness.
+            if (prefersReduced || isPhone) {
                 cards.forEach(card => {
                     card.classList.remove('is-centered-focus');
                     card.style.transform = '';
@@ -2237,6 +2258,12 @@
           {title:'Stay for<br><em class="font-normal">the feeling.</em>',copy:'Find your favourite, take your time, make it yours.'}
         ];
         gsap.to(kicker,{y:0,autoAlpha:1,duration:1,delay:.25});
+        // Phones: skip scroll-scrubbed video entirely (heavy seeking makes scrolling stutter).
+        if(window.matchMedia('(max-width: 767px)').matches){
+          video.preload='none';
+          section._createFilmTrigger=()=>{};
+          return;
+        }
         const updateScene=(p)=>{
           const index=Math.min(2,Math.floor(p*3));
           const scene=scenes[index];
@@ -2264,6 +2291,7 @@
         section._createFilmTrigger=()=>{ if(video.readyState>=1) build(); };
         video.addEventListener('loadedmetadata',()=>{build();ScrollTrigger.refresh();},{once:true});
         if(video.readyState>=1) build();
+        else { video.preload='metadata'; video.load(); } // desktop only: phones never download the film
         // Keep a beautiful still-image fallback if the remote video is unavailable.
         video.addEventListener('error',()=>{video.style.display='none';section.classList.add('video-fallback');},{once:true});
       }
@@ -2330,7 +2358,16 @@
       // switchView() calls this on every view change, from any button.
       window.setupScrollMotion = setupScrollMotion;
       window.addEventListener('load',()=>{setupScrollMotion();setTimeout(()=>ScrollTrigger.refresh(),500);});
-      window.addEventListener('resize',()=>ScrollTrigger.refresh());
+      // Phones fire "resize" whenever the address bar hides/shows while scrolling.
+      // Only recalculate when the width really changes, otherwise the page jumps.
+      ScrollTrigger.config({ignoreMobileResize:true});
+      let lastWidth=window.innerWidth, resizeTimer=null;
+      window.addEventListener('resize',()=>{
+        if(window.innerWidth===lastWidth) return;
+        lastWidth=window.innerWidth;
+        clearTimeout(resizeTimer);
+        resizeTimer=setTimeout(()=>ScrollTrigger.refresh(),200);
+      });
     })();
     </script>
 
